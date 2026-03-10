@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../config';
 
 const platformIcons = {
   Instagram: Instagram,
@@ -25,7 +26,7 @@ export default function Dashboard() {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    fetch('/api/profiles')
+    fetch(apiUrl('/api/profiles'))
       .then(res => res.json())
       .then(data => {
         setProfiles(data);

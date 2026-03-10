@@ -31,6 +31,7 @@ import { analyzeProfile } from '../services/geminiService';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useSearchParams } from 'react-router-dom';
 import { generatePDF } from '../lib/pdf';
+import { apiUrl } from '../config';
 
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
@@ -73,7 +74,7 @@ export default function Audit() {
   React.useEffect(() => {
     if (profileId) {
       setLoading(true);
-      fetch(`/api/audits/${profileId}`)
+      fetch(apiUrl(`/api/audits/${profileId}`))
         .then(res => res.json())
         .then(data => {
           if (data && data.data) {
@@ -103,7 +104,7 @@ export default function Audit() {
     setError(null);
     
     try {
-      const profileRes = await fetch('/api/profiles', {
+      const profileRes = await fetch(apiUrl('/api/profiles'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -126,7 +127,7 @@ export default function Audit() {
       }
       setAuditResult(result);
 
-      await fetch('/api/audits', {
+      await fetch(apiUrl('/api/audits'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

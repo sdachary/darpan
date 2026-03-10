@@ -1,6 +1,7 @@
 import React from 'react';
-import { Check, Zap, Shield, Rocket } from 'lucide-react';
+import { Check, Shield } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { apiUrl } from '../config';
 
 const plans = [
   {
@@ -39,7 +40,7 @@ export default function Pricing() {
     if (planName === 'Free') return;
     
     try {
-      const response = await fetch('/api/create-checkout-session', {
+      const response = await fetch(apiUrl('/api/create-checkout-session'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ priceId: 'price_mock_' + planName.toLowerCase() }),
