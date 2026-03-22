@@ -11,6 +11,6 @@
     }
   ],
   "vars": {
-    "APP_URL": "http://localhost:8788"
+    "APP_URL": "https://social-blueprint-ai.pages.dev"
   }
 }
