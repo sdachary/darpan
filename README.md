@@ -1,53 +1,50 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
-
 # Social Blueprint AI
 
 AI-powered social media audit and growth strategy tool built with React + Vite (frontend) and Cloudflare Workers + D1 (backend).
 
-## Run Locally
+## Features
+- **AI Audit**: Comprehensive analysis of social media profiles.
+- **JWT Auth**: Secure user registration and login.
+- **D1 Database**: Persistent storage for profiles and audits.
+- **Growth Strategy**: AI-generated content plans and brand kits.
 
-**Prerequisites:** Node.js
+## Run Locally (Frontend)
 
 1. Install dependencies:
-   ```
+   ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env` and fill in your keys:
+2. Run the dev server:
+   ```bash
+   npm run dev
    ```
-   GEMINI_API_KEY=...
-   APP_URL=http://localhost:3000
+
+## Run Locally (Worker)
+
+1. Install worker dependencies:
+   ```bash
+   cd worker && npm install
    ```
-3. Run the app (Express dev server with Vite middleware):
-   ```
+2. Run wrangler dev:
+   ```bash
    npm run dev
    ```
 
 ## Deploy to Cloudflare (Pages + Workers + D1)
 
-See [GUIDE.md](./GUIDE.md) for the full step-by-step deployment guide.
+### Required Environment Variables
+Set these in the Cloudflare Dashboard (Pages & Workers):
 
-**Quick overview:**
+| Variable            | Description                        |
+|---------------------|------------------------------------|
+| `GEMINI_API_KEY`    | Google Gemini API key              |
+| `JWT_SECRET`        | Secure secret for JWT signing      |
+| `APP_URL`           | Frontend URL for CORS              |
+| `STRIPE_SECRET_KEY` | Stripe secret key (optional)       |
 
-| Layer    | Service             |
-|----------|---------------------|
-| Frontend | Cloudflare Pages    |
-| Backend  | Cloudflare Workers  |
-| Database | Cloudflare D1       |
-
-### Required GitHub Secrets
-
-| Secret                  | Description                                           |
-|-------------------------|-------------------------------------------------------|
-| `CLOUDFLARE_API_TOKEN`  | API token with Pages + Workers + D1 edit permissions  |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID                            |
-| `CLOUDFLARE_WORKER_URL` | Deployed Worker URL (set after first Worker deploy)   |
-
-### Required Worker Secrets (via `wrangler secret put`)
-
-| Secret             | Description                        |
-|--------------------|------------------------------------|
-| `GEMINI_API_KEY`   | Google Gemini API key              |
-| `APP_URL`          | Frontend URL for CORS              |
-| `STRIPE_SECRET_KEY`| Stripe secret key (optional)       |
+### Deployment Steps
+1. Push to `main` branch to trigger Cloudflare Pages build.
+2. Deploy the Worker from the `worker/` directory:
+   ```bash
+   cd worker && npm run deploy
+   ```

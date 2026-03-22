@@ -11,6 +11,8 @@
     }
   ],
   "vars": {
-    "APP_URL": "https://social-blueprint-ai.pages.dev"
+    "APP_URL": "https://social-blueprint-ai.pages.dev",
+    "ENVIRONMENT": "production",
+    "JWT_SECRET": "SET_IN_CLOUDFLARE_DASHBOARD"
   }
 }

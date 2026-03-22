@@ -1,15 +1,14 @@
 # Cloudflare Deployment Guide
 
-This guide walks you through deploying Social Blueprint AI to Cloudflare Pages (frontend), Cloudflare Workers (backend API), and Cloudflare D1 (database).
+This guide walks you through deploying Social Blueprint AI using Cloudflare Pages for the frontend and a dedicated Cloudflare Worker for the backend API.
 
 ## Architecture
 
-```
-Browser
-  └── Cloudflare Pages  (React SPA — static files)
-        └── VITE_API_URL
-              └── Cloudflare Worker  (Hono API — /api/*)
-                    └── D1 Database  (SQLite)
+```mermaid
+graph TD
+    Browser[Browser / React App] -->|HTTPS| Pages[Cloudflare Pages]
+    Browser -->|/api/* authenticated| Worker[Cloudflare Worker / Hono]
+    Worker -->|SQL queries| D1[(Cloudflare D1 Database)]
 ```
 
 ## Prerequisites

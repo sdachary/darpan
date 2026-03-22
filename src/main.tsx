@@ -1,15 +1,18 @@
-import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
-// Fix for potential fetch polyfill issues in some environments
-if (typeof window !== 'undefined' && !window.fetch) {
-  // If fetch is missing, we might need a polyfill, but we should NOT try to overwrite it if it's a getter
-}
+// Sentry.init({
+//   dsn: import.meta.env.VITE_SENTRY_DSN,
+//   environment: import.meta.env.VITE_APP_ENV || 'development',
+// });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );

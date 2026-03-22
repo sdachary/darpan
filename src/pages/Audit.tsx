@@ -31,7 +31,7 @@ import { analyzeProfile } from '../services/geminiService';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useSearchParams } from 'react-router-dom';
 import { generatePDF } from '../lib/pdf';
-import { apiUrl } from '../config';
+import { apiFetch } from '../lib/apiClient';
 
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
@@ -74,8 +74,7 @@ export default function Audit() {
   React.useEffect(() => {
     if (profileId) {
       setLoading(true);
-      fetch(apiUrl(`/api/audits/${profileId}`))
-        .then(res => res.json())
+      apiFetch(`/api/audits/${profileId}`)
         .then(data => {
           if (data && data.data) {
             setAuditResult(JSON.parse(data.data));
@@ -104,9 +103,8 @@ export default function Audit() {
     setError(null);
     
     try {
-      const profileRes = await fetch(apiUrl('/api/profiles'), {
+      const profileData = await apiFetch('/api/profiles', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           platform: formData.platform,
           handle: formData.handle,
@@ -118,18 +116,14 @@ export default function Audit() {
         })
       });
       
-      if (!profileRes.ok) throw new Error('Failed to save profile');
-      const profileData = await profileRes.json();
-
       const result = await analyzeProfile(formData.platform, formData.handle, formData);
       if (!result || Object.keys(result).length === 0) {
         throw new Error('AI Analysis failed. Please check your API key and try again.');
       }
       setAuditResult(result);
 
-      await fetch(apiUrl('/api/audits'), {
+      await apiFetch('/api/audits', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           profileId: profileData.id,
           data: result

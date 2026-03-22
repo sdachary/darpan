@@ -10,25 +10,25 @@ import Pricing from './pages/Pricing';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Reports from './pages/Reports';
+import { isAuthenticated } from './lib/auth';
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = React.useState<boolean | null>(null);
+  const [isAuth, setIsAuth] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
-    const auth = localStorage.getItem('isAuthenticated') === 'true';
-    setIsAuthenticated(auth);
+    setIsAuth(isAuthenticated());
   }, []);
 
-  if (isAuthenticated === null) return null;
+  if (isAuth === null) return null;
 
   return (
     <BrowserRouter>
       <Routes>
-        {!isAuthenticated ? (
+        {!isAuth ? (
           <>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </>
         ) : (
           <Route path="/" element={<Layout />}>
