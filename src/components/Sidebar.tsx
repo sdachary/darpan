@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../lib/utils';
+import { logout } from '../lib/auth';
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
@@ -87,10 +88,7 @@ export default function Sidebar() {
 
           <div className="p-4 border-t border-slate-200">
             <button 
-              onClick={() => {
-                localStorage.removeItem('isAuthenticated');
-                window.location.href = '/';
-              }}
+              onClick={logout}
               className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
             >
               <LogOut size={20} />

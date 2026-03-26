@@ -77,6 +77,28 @@ Each command will prompt you to paste the value.
 
 ---
 
+## Step 4b — Set up Google OAuth (Optional)
+
+To enable "Sign in with Google", you need to create OAuth 2.0 credentials in the Google Cloud Console.
+
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2. Navigate to **APIs & Services → Credentials**.
+3. Click **Create Credentials → OAuth client ID**. (If requested, configure the OAuth consent screen first).
+4. Set Application type to **Web application**.
+5. Add your application's API URL to the **Authorized redirect URIs**.
+   - Note: The URI must end with exactly `/api/auth/google/callback`.
+   - Example if using Pages Functions: `https://social-blueprint-ai.pages.dev/api/auth/google/callback`
+   - Example if using raw Worker: `https://social-blueprint-worker.<your-subdomain>.workers.dev/api/auth/google/callback`
+6. Click **Create** and copy the Client ID and Client Secret.
+
+Set them in your Worker credentials:
+```bash
+wrangler secret put GOOGLE_CLIENT_ID
+wrangler secret put GOOGLE_CLIENT_SECRET
+```
+
+---
+
 ## Step 5 — Deploy the Worker
 
 ```bash

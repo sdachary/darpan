@@ -7,6 +7,8 @@ import { generateToken, verifyToken, hashPassword, verifyPassword } from './auth
 export interface Env {
   DB: D1Database;
   GEMINI_API_KEY: string;
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
   STRIPE_SECRET_KEY: string;
   APP_URL: string;
   JWT_SECRET: string;
@@ -35,7 +37,7 @@ app.use('*', async (c, next) => {
 // Auth middleware
 app.use('/api/*', async (c, next) => {
   // Skip auth for public endpoints
-  const publicPaths = ['/api/auth/login', '/api/auth/register', '/api/health'];
+  const publicPaths = ['/api/auth/login', '/api/auth/register', '/api/health', '/api/auth/google/url', '/api/auth/google/callback'];
   if (publicPaths.includes(c.req.path)) {
     await next();
     return;
@@ -76,6 +78,77 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }));
 const authSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+});
+
+app.get('/api/auth/google/url', async (c) => {
+  const clientId = c.env.GOOGLE_CLIENT_ID;
+  if (!clientId) return c.json({ error: 'Google OAuth not configured' }, 500);
+
+  const redirectUri = new URL('/api/auth/google/callback', c.req.url).toString();
+  const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  authUrl.searchParams.set('client_id', clientId);
+  authUrl.searchParams.set('redirect_uri', redirectUri);
+  authUrl.searchParams.set('response_type', 'code');
+  authUrl.searchParams.set('scope', 'email profile');
+  authUrl.searchParams.set('access_type', 'online');
+  authUrl.searchParams.set('prompt', 'consent');
+  
+  return c.json({ url: authUrl.toString() });
+});
+
+app.get('/api/auth/google/callback', async (c) => {
+  const code = c.req.query('code');
+  if (!code) return c.json({ error: 'No code provided' }, 400);
+
+  const clientId = c.env.GOOGLE_CLIENT_ID;
+  const clientSecret = c.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    return c.json({ error: 'Google OAuth not configured' }, 500);
+  }
+
+  const redirectUri = new URL('/api/auth/google/callback', c.req.url).toString();
+
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+      grant_type: 'authorization_code',
+      redirect_uri: redirectUri,
+    }).toString(),
+  });
+
+  if (!tokenRes.ok) return c.json({ error: 'Failed to exchange token' }, 400);
+  const tokenData = await tokenRes.json<{ access_token: string }>();
+
+  const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+  });
+
+  if (!userRes.ok) return c.json({ error: 'Failed to fetch user profile' }, 400);
+  const userData = await userRes.json<{ id: string; email: string }>();
+
+  let user = await c.env.DB.prepare(
+    'SELECT id, email FROM users WHERE email = ? OR google_id = ?'
+  ).bind(userData.email, userData.id).first<{ id: number; email: string }>();
+
+  if (!user) {
+    const result = await c.env.DB.prepare(
+      'INSERT INTO users (email, google_id) VALUES (?, ?)'
+    ).bind(userData.email, userData.id).run();
+    user = { id: result.meta.last_row_id, email: userData.email };
+  } else {
+    await c.env.DB.prepare(
+      'UPDATE users SET google_id = ? WHERE id = ? AND google_id IS NULL'
+    ).bind(userData.id, user.id).run();
+  }
+
+  const token = await generateToken(user.id, user.email, c.env);
+  const appUrl = (c.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
+  
+  return c.redirect(`${appUrl}/login?token=${token}`);
 });
 
 app.post('/api/auth/login', async (c) => {

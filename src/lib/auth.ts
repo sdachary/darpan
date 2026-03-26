@@ -49,3 +49,13 @@ export function logout() {
 export function isAuthenticated(): boolean {
   return !!getAuthToken();
 }
+
+export async function loginWithGoogle() {
+  const response = await fetch(apiUrl('/api/auth/google/url'));
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || 'Failed to initialize Google login');
+  }
+  const { url } = await response.json();
+  window.location.href = url;
+}
