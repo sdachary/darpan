@@ -1,4 +1,5 @@
 import { getAuthToken } from './auth';
+import { apiUrl } from '../config';
 
 export async function apiFetch(
   path: string,
@@ -15,7 +16,7 @@ export async function apiFetch(
     headers.set('Content-Type', 'application/json');
   }
   
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...options,
     headers,
   });

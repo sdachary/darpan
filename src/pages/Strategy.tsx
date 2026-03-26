@@ -9,6 +9,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { apiFetch } from '../lib/apiClient';
 import { generatePDF } from '../lib/pdf';
 
 export default function Strategy() {
@@ -19,8 +20,7 @@ export default function Strategy() {
   const [exporting, setExporting] = React.useState(false);
 
   React.useEffect(() => {
-    fetch('/api/profiles')
-      .then(res => res.json())
+    apiFetch('/api/profiles')
       .then(data => {
         setProfiles(data);
         if (data.length > 0) setSelectedProfile(data[0].id.toString());
@@ -30,8 +30,7 @@ export default function Strategy() {
   React.useEffect(() => {
     if (selectedProfile) {
       setLoading(true);
-      fetch(`/api/audits/${selectedProfile}`)
-        .then(res => res.json())
+      apiFetch(`/api/audits/${selectedProfile}`)
         .then(data => {
           if (data && data.data) {
             const audit = JSON.parse(data.data);

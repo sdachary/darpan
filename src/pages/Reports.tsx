@@ -9,6 +9,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { apiFetch } from '../lib/apiClient';
 import { generatePDF } from '../lib/pdf';
 
 export default function Reports() {
@@ -17,13 +18,11 @@ export default function Reports() {
 
   React.useEffect(() => {
     // In a real app, we'd fetch all audits for the user
-    fetch('/api/profiles')
-      .then(res => res.json())
+    apiFetch('/api/profiles')
       .then(async (profiles) => {
         const audits = await Promise.all(profiles.map(async (p: any) => {
-          const res = await fetch(`/api/audits/${p.id}`);
-          const audit = await res.json();
-          return { ...audit, profile: p };
+          const audit = await apiFetch(`/api/audits/${p.id}`).catch(() => null);
+          return audit ? { ...audit, profile: p } : { profile: p };
         }));
         setReports(audits.filter(a => a.id));
         setLoading(false);
