@@ -25,12 +25,13 @@ export async function apiFetch(
     let errorMessage = `HTTP ${response.status}`;
     try {
       const errorJson = await response.json();
-      errorMessage = errorJson.error || errorMessage;
+      errorMessage = errorJson.error?.message || errorJson.error || errorMessage;
     } catch {
       // Not JSON or no error field
     }
     throw new Error(errorMessage);
   }
 
-  return response.json();
+  const json = await response.json();
+  return json.data !== undefined ? json.data : json;
 }

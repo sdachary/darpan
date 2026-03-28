@@ -8,6 +8,7 @@
     "db:migrate": "wrangler d1 execute social-blueprint-db --file=./schema.sql"
   },
   "dependencies": {
+    "@hono/swagger-ui": "^0.6.1",
     "bcryptjs": "^3.0.3",
     "hono": "^4.6.3",
     "jose": "^6.2.2",

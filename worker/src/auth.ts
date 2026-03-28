@@ -9,7 +9,7 @@ export async function generateToken(userId: number, email: string, env: any): Pr
   const secret = getSecret(env);
   return await new SignJWT({ userId, email })
     .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime('7d')
+    .setExpirationTime('24h')
     .sign(secret);
 }
 
