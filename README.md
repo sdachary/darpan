@@ -42,6 +42,14 @@ Set these in the Cloudflare Dashboard (Pages & Workers):
 | `APP_URL`           | Frontend URL for CORS              |
 | `STRIPE_SECRET_KEY` | Stripe secret key (optional)       |
 
+### Required Resource IDs (wrangler.toml)
+Update these in `worker/wrangler.toml`:
+
+| Variable         | Description                      |
+|------------------|----------------------------------|
+| `database_id`    | D1 database ID from `wrangler d1 list` |
+| `namespace_id`  | KV namespace ID from `wrangler kv:namespace list` |
+
 ### Deployment Steps
 1. Push to `main` branch to trigger Cloudflare Pages build.
 2. Deploy the Worker from the `worker/` directory:

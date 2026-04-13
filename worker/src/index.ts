@@ -277,6 +277,41 @@ const profileSchema = z.object({
   engagement_rate: z.number().optional(),
 });
 
+function sanitizeInput(str: string): string {
+  return str.replace(/[<>\"'&]/g, (char) => {
+    const entities: Record<string, string> = {
+      '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;', '&': '&amp;'
+    };
+    return entities[char] || char;
+  });
+}
+
+function stripHtml(str: string): string {
+  return str.replace(/<[^>]*>/g, '');
+}
+
+function sanitizeUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (['http:', 'https:'].includes(parsed.protocol)) {
+      return parsed.toString();
+    }
+  } catch {}
+  return null;
+}
+
+function sanitizeProfile(data: z.infer<typeof profileSchema>): z.infer<typeof profileSchema> {
+  return {
+    platform: stripHtml(sanitizeInput(data.platform)),
+    handle: stripHtml(sanitizeInput(data.handle)),
+    profile_url: data.profile_url ? (sanitizeUrl(data.profile_url) || '') : undefined,
+    followers: data.followers,
+    following: data.following,
+    total_posts: data.total_posts,
+    engagement_rate: data.engagement_rate,
+  };
+}
+
 v1.get('/profiles', async (c) => {
   const user = c.get('user');
   const page = parseInt(c.req.query('page') || '1');
@@ -301,7 +336,7 @@ v1.get('/profiles', async (c) => {
 v1.post('/profiles', async (c) => {
   const user = c.get('user');
   const body = await c.req.json();
-  const data = profileSchema.parse(body);
+  const data = sanitizeProfile(profileSchema.parse(body));
 
   const result = await c.env.DB.prepare(
     `INSERT INTO profiles (user_id, platform, handle, profile_url, followers, following, total_posts, engagement_rate)
@@ -370,7 +405,7 @@ v1.post('/ai/analyze', async (c) => {
   }
 
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`,
     {
       method: 'POST',
       headers: { 

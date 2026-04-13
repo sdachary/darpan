@@ -1,9 +1,10 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
-const getSecret = (env: any) => new TextEncoder().encode(
-  env.JWT_SECRET || 'dev-secret-change-in-production'
-);
+const getSecret = (env: any) => {
+  if (!env.JWT_SECRET) throw new Error('JWT_SECRET is required in production');
+  return new TextEncoder().encode(env.JWT_SECRET);
+};
 
 export async function generateToken(userId: number, email: string, env: any): Promise<string> {
   const secret = getSecret(env);
