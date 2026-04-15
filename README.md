@@ -2,57 +2,93 @@
 
 AI-powered social media audit and growth strategy tool built with React + Vite (frontend) and Cloudflare Workers + D1 (backend).
 
-## Features
-- **AI Audit**: Comprehensive analysis of social media profiles.
-- **JWT Auth**: Secure user registration and login.
-- **D1 Database**: Persistent storage for profiles and audits.
-- **Growth Strategy**: AI-generated content plans and brand kits.
+---
 
-## Run Locally (Frontend)
+## 🚀 Features
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Run the dev server:
-   ```bash
-   npm run dev
-   ```
+### Core Features
+| Feature | Description |
+|---------|-------------|
+| **AI Audit** | Comprehensive analysis of social media profiles |
+| **Growth Strategy** | AI-generated content plans and brand kits |
+| **Profile Management** | Track multiple social media profiles |
+| **JWT Auth** | Secure user registration and login with Google OAuth |
+| **D1 Database** | Persistent storage for profiles and audits |
 
-## Run Locally (Worker)
+### Payment Integration
+- **Stripe Checkout**: Subscription-based access
+- **Tiered Access**: Free and paid tiers
 
-1. Install worker dependencies:
-   ```bash
-   cd worker && npm install
-   ```
-2. Run wrangler dev:
-   ```bash
-   npm run dev
-   ```
+### API Endpoints
 
-## Deploy to Cloudflare (Pages + Workers + D1)
+#### Auth
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/auth/register` | User registration |
+| POST | `/api/v1/auth/login` | User login |
+| GET | `/api/v1/auth/google/url` | Google OAuth URL |
+| GET | `/api/v1/auth/google/callback` | Google OAuth callback |
 
-### Required Environment Variables
-Set these in the Cloudflare Dashboard (Pages & Workers):
+#### Profiles
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/profiles` | List profiles (paginated) |
+| POST | `/api/v1/profiles` | Create profile |
 
-| Variable            | Description                        |
-|---------------------|------------------------------------|
-| `GEMINI_API_KEY`    | Google Gemini API key              |
-| `JWT_SECRET`        | Secure secret for JWT signing      |
-| `APP_URL`           | Frontend URL for CORS              |
-| `STRIPE_SECRET_KEY` | Stripe secret key (optional)       |
+#### Audits
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/audits/:profileId` | Get latest audit |
+| POST | `/api/v1/audits` | Create new audit |
 
-### Required Resource IDs (wrangler.toml)
-Update these in `worker/wrangler.toml`:
+#### AI
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/ai/analyze` | AI-powered analysis using Gemini |
 
-| Variable         | Description                      |
-|------------------|----------------------------------|
-| `database_id`    | D1 database ID from `wrangler d1 list` |
-| `namespace_id`  | KV namespace ID from `wrangler kv:namespace list` |
+#### Payments
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/v1/create-checkout-session` | Create Stripe checkout |
 
-### Deployment Steps
-1. Push to `main` branch to trigger Cloudflare Pages build.
-2. Deploy the Worker from the `worker/` directory:
-   ```bash
-   cd worker && npm run deploy
-   ```
+---
+
+## Deployment
+
+### Prerequisites
+- Cloudflare account
+- D1 database created
+- KV namespace for rate limiting
+
+### Environment Variables
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GEMINI_API_KEY` | ✅ | Google Gemini API key |
+| `JWT_SECRET` | ✅ | JWT signing secret |
+| `APP_URL` | ✅ | Frontend URL for CORS |
+| `GOOGLE_CLIENT_ID` | ✅ | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | ✅ | Google OAuth client secret |
+| `STRIPE_SECRET_KEY` | Optional | Stripe for payments |
+
+### Deploy
+```bash
+# Frontend (Pages)
+npm run build
+npm run deploy
+
+# Worker
+cd worker
+npm run deploy
+```
+
+---
+
+## Tech Stack
+
+- Frontend: React + Vite + Tailwind
+- Backend: Cloudflare Workers (Hono)
+- Database: D1 (SQLite)
+- Cache: KV Namespace
+- AI: Google Gemini
+- Auth: JWT + Google OAuth
+- Payments: Stripe
