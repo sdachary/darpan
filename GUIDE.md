@@ -1,3 +1,11 @@
+---
+project: social-blueprint-ai
+type: 
+status: active
+priority: medium
+tags: [project/social-blueprint-ai]
+---
+
 # Cloudflare Deployment Guide
 
 This guide walks you through deploying Social Blueprint AI using Cloudflare Pages for the frontend and a dedicated Cloudflare Worker for the backend API.

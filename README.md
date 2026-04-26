@@ -1,3 +1,11 @@
+---
+project: social-blueprint-ai
+type: 
+status: active
+priority: medium
+tags: [project/social-blueprint-ai]
+---
+
 # Social Blueprint AI
 
 AI-powered social media audit and growth strategy tool built with React + Vite (frontend) and Cloudflare Workers + D1 (backend).

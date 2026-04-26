@@ -1,3 +1,11 @@
+---
+project: social-blueprint-ai
+type: 
+status: active
+priority: medium
+tags: [project/social-blueprint-ai]
+---
+
 # Social Blueprint AI Error Codes
 
 | Code | HTTP Status | Description |
