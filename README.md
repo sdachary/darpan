@@ -4,6 +4,21 @@ AI-powered social media audit and growth strategy tool built with React + Vite (
 
 ---
 
+## MCP Integration
+
+Connected to **MCP Hub** (`localhost:3000`):
+
+```bash
+curl -H "X-API-Key: $MCP_API_KEY" localhost:3000/api/health
+```
+
+**Task flow:**
+- Social audits → social-blueprint-ai API
+- Content generation → Claude Code via `/api/ai/execute`
+- Fast analysis → Gemini via `/api/ai/execute` (strategy=fast)
+
+---
+
 ## 🚀 Features
 
 ### Core Features
