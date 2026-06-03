@@ -10,6 +10,10 @@ import Pricing from './pages/Pricing';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Reports from './pages/Reports';
+import Terms from './pages/Terms';
+import Privacy from './pages/Privacy';
+import Guide from './pages/Guide';
+import Security from './pages/Security';
 import { isAuthenticated } from './lib/auth';
 
 export default function App() {
@@ -24,6 +28,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/guide" element={<Guide />} />
+        <Route path="/security" element={<Security />} />
         {!isAuth ? (
           <>
             <Route path="/" element={<Landing />} />
