@@ -23,7 +23,7 @@ You agree not to:
 - Upload malicious code or content
 
 ## 5. Payments & Subscriptions
-Paid subscription tiers. Payments processed via Stripe. Free tier available with limited features.
+Paid subscription tiers. See [PRICING.md](./PRICING.md) for current plans and limits. Payments processed via Stripe. Free tier available with limited features.
 
 ## 6. Data & Privacy
 Your use of the Service is governed by our Privacy Policy, which is incorporated by reference.
