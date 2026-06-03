@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { z } from 'zod';
 import { generateToken, verifyToken, hashPassword, verifyPassword } from './auth';
+import { checkKV } from './rate-limit';
 
 export interface Env {
   DB: D1Database;
@@ -46,6 +47,18 @@ app.use('*', async (c, next) => {
   await next();
   c.header('X-Powered-By', '');
 });
+
+// General rate limit middleware (100 req/min per IP)
+const generalRateLimit = async (c: any, next: any) => {
+  const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
+  const allowed = await checkKV(c.env, `general:${ip}`, 100, 60_000);
+  if (!allowed) {
+    return c.json({ error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests. Try again later.' } }, 429);
+  }
+  await next();
+};
+
+app.use('*', generalRateLimit);
 
 // Rate limit middleware
 const rateLimitAuth = async (c: any, next: any) => {
