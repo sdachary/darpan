@@ -63,17 +63,10 @@ app.use('*', generalRateLimit);
 // Rate limit middleware
 const rateLimitAuth = async (c: any, next: any) => {
   const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
-  const key = `ratelimit:auth:${ip}`;
-  const count = await c.env.KV.get(key);
-  
-  if (count && parseInt(count) > 5) {
+  const allowed = await checkKV(c.env, `auth:${ip}`, 5, 900_000);
+  if (!allowed) {
     return c.json({ error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Too many auth attempts. Try again in 15 minutes.' } }, 429);
   }
-  
-  await c.env.KV.put(key, (parseInt(count || '0') + 1).toString(), {
-    expirationTtl: 900, // 15 minutes
-  });
-  
   await next();
 };
 

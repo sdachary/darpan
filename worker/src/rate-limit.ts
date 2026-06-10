@@ -12,16 +12,28 @@ export function checkLocal(key: string, limit: number, windowMs: number): boolea
 }
 
 export async function checkKV(env: { KV: KVNamespace }, key: string, limit: number, windowMs: number): Promise<boolean> {
-  const now = Math.floor(Date.now() / 1000);
+  const now = Date.now();
   const ttl = Math.ceil(windowMs / 1000);
-  const windowKey = Math.floor(now / ttl).toString();
-  const kvKey = `ratelimit:${key}:${windowKey}`;
+  const kvKey = `ratelimit:${key}`;
 
-  const val = await env.KV.get(kvKey);
-  const count = val ? parseInt(val, 10) : 0;
+  try {
+    const record = await env.KV.get(kvKey, 'json') as { count: number; resetAt: number } | null;
+    let count = 1;
+    let resetAt = now + windowMs;
 
-  if (count >= limit) return false;
+    if (record && record.resetAt > now) {
+      count = record.count + 1;
+      resetAt = record.resetAt;
+    }
 
-  await env.KV.put(kvKey, (count + 1).toString(), { expirationTtl: ttl });
-  return true;
+    if (count > limit) return false;
+
+    if (count === 1 || count % 10 === 0 || count >= limit - 5) {
+      await env.KV.put(kvKey, JSON.stringify({ count, resetAt }), { expirationTtl: ttl });
+    }
+
+    return true;
+  } catch {
+    return true;
+  }
 }
