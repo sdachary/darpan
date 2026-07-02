@@ -506,7 +506,7 @@ v1.post('/account/export', async (c) => {
   });
 });
 
-// Account Deletion (Erasure)
+// Account Deletion (Erasure — 30-day grace period per DPDP Section 12)
 v1.post('/account/delete', async (c) => {
   const user = c.get('user');
 
@@ -519,38 +519,47 @@ v1.post('/account/delete', async (c) => {
   }
 
   await c.env.DB.prepare(
-    'INSERT INTO deletion_requests (user_id) VALUES (?)'
-  ).bind(user.userId).run();
+    'INSERT INTO deletion_requests (user_id, status) VALUES (?, ?)'
+  ).bind(user.userId, 'pending').run();
 
-  await c.env.DB.prepare(
-    'DELETE FROM consent_records WHERE user_id = ?'
-  ).bind(user.userId).run();
+  return c.json({
+    data: {
+      message: 'Deletion request received. Your account will be permanently deleted after a 30-day cooling period. You may cancel this request anytime within 30 days.',
+      cooling_period_days: 30,
+    }
+  });
+});
 
-  await c.env.DB.prepare(
-    'DELETE FROM audits WHERE user_id = ?'
-  ).bind(user.userId).run();
+v1.post('/account/delete/cancel', async (c) => {
+  const user = c.get('user');
 
-  const profileIds = await c.env.DB.prepare(
-    'SELECT id FROM profiles WHERE user_id = ?'
-  ).bind(user.userId).all();
+  const result = await c.env.DB.prepare(
+    'DELETE FROM deletion_requests WHERE user_id = ? AND status = ?'
+  ).bind(user.userId, 'pending').run();
 
-  for (const p of profileIds.results) {
-    await c.env.DB.prepare('DELETE FROM audits WHERE profile_id = ?').bind(p.id).run();
+  if (result.meta.changes === 0) {
+    return c.json({ error: { code: 'NOT_FOUND', message: 'No pending deletion request found' } }, 404);
   }
 
-  await c.env.DB.prepare(
-    'DELETE FROM profiles WHERE user_id = ?'
-  ).bind(user.userId).run();
+  return c.json({ data: { message: 'Deletion request cancelled. Your account is safe.' } });
+});
 
-  await c.env.DB.prepare(
-    'DELETE FROM users WHERE id = ?'
-  ).bind(user.userId).run();
+v1.get('/account/delete/status', async (c) => {
+  const user = c.get('user');
 
-  await c.env.DB.prepare(
-    'UPDATE deletion_requests SET status = ?, processed_at = CURRENT_TIMESTAMP WHERE user_id = ?'
-  ).bind('completed', user.userId).run();
+  const request = await c.env.DB.prepare(
+    `SELECT id, requested_at, 
+            datetime(requested_at, '+30 days') AS scheduled_at,
+            status 
+     FROM deletion_requests 
+     WHERE user_id = ? AND status = ?`
+  ).bind(user.userId, 'pending').first();
 
-  return c.json({ data: { message: 'Account permanently deleted' } });
+  if (!request) {
+    return c.json({ data: { active: false } });
+  }
+
+  return c.json({ data: { active: true, requested_at: request.requested_at, scheduled_at: request.scheduled_at } });
 });
 
 // DPO Information (public)
@@ -607,4 +616,32 @@ v1.post('/create-checkout-session', async (c) => {
   return c.json({ data: { url: session.url } });
 });
 
-export default app;
+// Scheduled CRON handler — processes deletion requests past 30-day cooling period
+async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, user_id FROM deletion_requests 
+     WHERE status = 'pending' 
+       AND requested_at <= datetime('now', '-30 days')`
+  ).all<{ id: number; user_id: number }>();
+
+  for (const req of results) {
+    await env.DB.prepare('DELETE FROM consent_records WHERE user_id = ?').bind(req.user_id).run();
+    await env.DB.prepare('DELETE FROM audits WHERE user_id = ?').bind(req.user_id).run();
+
+    const profileIds = await env.DB.prepare(
+      'SELECT id FROM profiles WHERE user_id = ?'
+    ).bind(req.user_id).all<{ id: number }>();
+
+    for (const p of profileIds.results) {
+      await env.DB.prepare('DELETE FROM audits WHERE profile_id = ?').bind(p.id).run();
+    }
+
+    await env.DB.prepare('DELETE FROM profiles WHERE user_id = ?').bind(req.user_id).run();
+    await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(req.user_id).run();
+    await env.DB.prepare(
+      'UPDATE deletion_requests SET status = ?, processed_at = CURRENT_TIMESTAMP WHERE id = ?'
+    ).bind('completed', req.id).run();
+  }
+}
+
+export default { ...app, scheduled };

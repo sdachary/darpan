@@ -128,9 +128,9 @@ export default function Landing() {
           Social Media Manager AI
         </div>
         <div className="flex gap-8 text-slate-500 text-sm font-medium">
-          <Link to="#" className="hover:text-indigo-600">Privacy Policy</Link>
-          <Link to="#" className="hover:text-indigo-600">Terms of Service</Link>
-          <Link to="#" className="hover:text-indigo-600">Contact</Link>
+          <Link to="/privacy" className="hover:text-indigo-600">Privacy Policy</Link>
+          <Link to="/terms" className="hover:text-indigo-600">Terms of Service</Link>
+          <Link to="/dpo" className="hover:text-indigo-600">Contact</Link>
         </div>
         <div className="text-slate-400 text-sm">
           © 2026 Social Media Manager AI. All rights reserved.

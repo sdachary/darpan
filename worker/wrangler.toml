@@ -11,3 +11,6 @@ database_id = "YOUR_D1_DATABASE_ID"
 [[kv_namespaces]]
 binding = "KV"
 id = "YOUR_KV_NAMESPACE_ID"
+
+[triggers]
+crons = ["0 6 * * *"]

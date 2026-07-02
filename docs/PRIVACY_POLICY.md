@@ -28,32 +28,32 @@ We use the following third-party services:
 
 | Service | Purpose | Data Shared |
 |---------|---------|-------------|
-| Supabase Inc. | Database, authentication, storage | Account data, usage data |
-| Cloudflare Inc. | CDN, DNS, DDoS protection | IP address, request metadata |
+| Cloudflare Inc. (D1, Workers, R2) | Database, compute, CDN, DDoS protection | Account data, usage data, IP address |
 | Stripe | Payment processing | Payment details (PCI-DSS compliant) |
 | Google (Gemini API) | AI content generation | Content prompts, generated text |
 
 Each third-party service has its own privacy policy governing the use of your data.
 
 ## 4. Data Storage & Security
-- Data is stored on Supabase servers (Google Cloud, multi-region)
+- Data is stored on Cloudflare D1 (SQLite-compatible, globally distributed via Cloudflare's network)
 - We implement encryption in transit (TLS 1.3) and at rest
-- Access controls and RLS policies restrict data access
-- Backups are performed daily with 7-day retention
+- Authentication is handled via JWT tokens with bcrypt password hashing
+- Backups are performed weekly via D1 export with 30-day retention
+- Rate limiting is in place to prevent abuse
 
 ## 5. Data Retention
-We retain your data for as long as your account is active. After account deletion, data is purged within 30 days unless required for legal or compliance purposes.
+We retain your data for as long as your account is active. When you request account deletion, we initiate a 30-day cooling period during which you may cancel the request. After 30 days, all personal data is permanently purged unless required for legal or compliance purposes.
 
-## 6. Your Rights (GDPR)
-If you are in the EEA, you have the right to:
-- Access your personal data
-- Correct inaccurate data
-- Delete your data ("right to be forgotten")
-- Restrict or object to processing
-- Data portability
-- Withdraw consent at any time
+## 6. Your Rights (DPDP Act 2023 & GDPR)
+Under the **Digital Personal Data Protection Act, 2023 (India)** and **GDPR (EEA)**, you have the right to:
+- **Right to Know** — access a summary of your personal data held by us
+- **Right to Correction** — correct inaccurate or incomplete data
+- **Right to Erasure** — delete your account and associated data (with 30-day cooling period)
+- **Right to Data Portability** — export your data in machine-readable format
+- **Right to Withdraw Consent** — withdraw consent for specific processing activities
+- **Right to Grievance Redressal** — file a complaint with our Data Protection Officer
 
-To exercise these rights: dpo@darpan.app
+To exercise these rights, visit your account settings or contact: dpo@darpan.app
 
 ## 7. Cookies
 We use essential cookies for authentication and session management. We do not use tracking cookies or third-party analytics cookies.

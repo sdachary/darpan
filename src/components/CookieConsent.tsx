@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { X, Cookie } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { apiFetch } from '../lib/apiClient';
+import { getAuthToken } from '../lib/auth';
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
@@ -13,14 +15,24 @@ export default function CookieConsent() {
     }
   }, []);
 
-  function accept() {
-    localStorage.setItem('cookie-consent', 'accepted');
+  function recordConsent(granted: boolean) {
+    const value = granted ? 'accepted' : 'declined';
+    localStorage.setItem('cookie-consent', value);
     setVisible(false);
+    if (getAuthToken()) {
+      apiFetch('/consent', {
+        method: 'POST',
+        body: JSON.stringify({ feature: 'essential', granted }),
+      }).catch(() => {});
+    }
+  }
+
+  function accept() {
+    recordConsent(true);
   }
 
   function decline() {
-    localStorage.setItem('cookie-consent', 'declined');
-    setVisible(false);
+    recordConsent(false);
   }
 
   if (!visible) return null;

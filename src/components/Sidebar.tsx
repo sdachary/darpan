@@ -12,20 +12,24 @@ import {
   X
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../lib/utils';
 import { logout } from '../lib/auth';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const navItems = [
-  { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
-  { icon: Search, label: 'Profile Audit', path: '/audit' },
-  { icon: Target, label: 'Content Strategy', path: '/strategy' },
-  { icon: Grid3X3, label: 'Grid Planner', path: '/grid' },
-  { icon: Palette, label: 'Brand Kit', path: '/brand-kit' },
-  { icon: FileText, label: 'Reports', path: '/reports' },
-  { icon: Target, label: 'Pricing', path: '/pricing' },
+  { icon: LayoutDashboard, key: 'dashboard', path: '/' },
+  { icon: Search, key: 'audit', path: '/audit' },
+  { icon: Target, key: 'strategy', path: '/strategy' },
+  { icon: Grid3X3, key: 'grid', path: '/grid' },
+  { icon: Palette, key: 'brandKit', path: '/brand-kit' },
+  { icon: FileText, key: 'reports', path: '/reports' },
+  { icon: Target, key: 'pricing', path: '/pricing' },
+  { icon: Settings, key: 'settings', path: '/settings' },
 ];
 
 export default function Sidebar() {
+  const { t } = useTranslation();
   const location = useLocation();
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -80,19 +84,22 @@ export default function Sidebar() {
                   )}
                 >
                   <item.icon size={20} />
-                  {item.label}
+                  {t(`nav.${item.key}`)}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="p-4 border-t border-slate-200">
+          <div className="p-4 border-t border-slate-200 space-y-2">
+            <div className="px-4">
+              <LanguageSwitcher />
+            </div>
             <button 
               onClick={logout}
               className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
             >
               <LogOut size={20} />
-              Logout
+              {t('nav.logout')}
             </button>
           </div>
         </div>

@@ -10,6 +10,7 @@ import Pricing from './pages/Pricing';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Reports from './pages/Reports';
+import Settings from './pages/Settings';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Guide from './pages/Guide';
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="brand-kit" element={<BrandKit />} />
             <Route path="pricing" element={<Pricing />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         )}

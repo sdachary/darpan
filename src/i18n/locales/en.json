@@ -1,0 +1,80 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "audit": "Profile Audit",
+    "strategy": "Content Strategy",
+    "grid": "Grid Planner",
+    "brandKit": "Brand Kit",
+    "reports": "Reports",
+    "pricing": "Pricing",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "landing": {
+    "heroTitle": "AI-Powered Social Media Management",
+    "heroSubtitle": "Analyze, plan, and optimize your social media presence with artificial intelligence.",
+    "getStarted": "Get Started Free",
+    "learnMore": "Learn More",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "contact": "Contact"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account, data, and privacy preferences.",
+    "consent": {
+      "title": "Consent Preferences",
+      "subtitle": "Manage your data processing consents",
+      "empty": "No consent preferences recorded yet.",
+      "granted": "Granted",
+      "revoked": "Revoked"
+    },
+    "export": {
+      "title": "Download My Data",
+      "subtitle": "Export all your personal data in JSON format",
+      "description": "This includes your profile data, audits, and consent history. The export is generated on demand.",
+      "button": "Export My Data",
+      "exporting": "Exporting...",
+      "success": "Your data has been downloaded.",
+      "error": "Failed to export data. Please try again."
+    },
+    "delete": {
+      "title": "Delete Account",
+      "subtitle": "Permanently erase your account and all associated data",
+      "description": "Submitting a deletion request starts a 30-day cooling period as required by the DPDP Act, 2023. During this period your data remains intact and you may cancel the request. After 30 days, your account and all associated data are permanently erased.",
+      "button": "Request Account Deletion",
+      "pendingTitle": "Deletion pending — 30-day cooling period active",
+      "pendingDesc": "Your deletion request was submitted and is in the 30-day cooling period as required by the DPDP Act, 2023. Your data is safe until the period expires. You can cancel this request anytime.",
+      "scheduledFor": "Scheduled for permanent deletion: {{date}}",
+      "cancelButton": "Cancel Deletion Request",
+      "cancelling": "Cancelling...",
+      "cancelSuccess": "Deletion request cancelled. Your account is safe.",
+      "cancelError": "Failed to cancel deletion.",
+      "confirmTitle": "Confirm Account Deletion Request",
+      "confirmDesc": "This will start a 30-day cooling period as required by the DPDP Act, 2023. Your data will remain intact during this period and you may cancel the request anytime. After 30 days, your account and all associated data will be permanently erased. Are you sure you want to proceed?",
+      "confirmCancel": "Cancel",
+      "confirmDelete": "Request Deletion",
+      "requesting": "Requesting...",
+      "success": "Deletion request submitted. Your account will be permanently deleted after a 30-day cooling period.",
+      "error": "Failed to submit deletion request."
+    }
+  },
+  "cookie": {
+    "title": "Essential Cookies",
+    "description": "We use only essential cookies for authentication and session management. No tracking or analytics cookies are used.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "learnMore": "Learn more"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "loginWithGoogle": "Continue with Google",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "welcomeBack": "Welcome back! Sign in to continue.",
+    "createAccount": "Create your account to get started."
+  }
+}
