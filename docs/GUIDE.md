@@ -1,14 +1,14 @@
 ---
-project: social-blueprint-ai
+project: darpan
 type: 
 status: active
 priority: medium
-tags: [project/social-blueprint-ai]
+tags: [project/darpan]
 ---
 
 # Cloudflare Deployment Guide
 
-This guide walks you through deploying Social Blueprint AI using Cloudflare Pages for the frontend and a dedicated Cloudflare Worker for the backend API.
+This guide walks you through deploying Darpan using Cloudflare Pages for the frontend and a dedicated Cloudflare Worker for the backend API.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ This opens a browser window to authorize Wrangler to your Cloudflare account.
 ## Step 2 — Create the D1 Database
 
 ```bash
-wrangler d1 create social-blueprint-db
+wrangler d1 create darpan-db
 ```
 
 Copy the `database_id` from the output, then open `worker/wrangler.toml` and replace the placeholder:
@@ -49,7 +49,7 @@ Copy the `database_id` from the output, then open `worker/wrangler.toml` and rep
 ```toml
 [[d1_databases]]
 binding = "DB"
-database_name = "social-blueprint-db"
+database_name = "darpan-db"
 database_id = "YOUR_D1_DATABASE_ID"   # <-- replace this
 ```
 
@@ -59,7 +59,7 @@ database_id = "YOUR_D1_DATABASE_ID"   # <-- replace this
 
 ```bash
 cd worker
-wrangler d1 execute social-blueprint-db --file=./schema.sql --remote
+wrangler d1 execute darpan-db --file=./schema.sql --remote
 ```
 
 This creates the `users`, `profiles`, and `audits` tables in your D1 database.
@@ -95,8 +95,8 @@ To enable "Sign in with Google", you need to create OAuth 2.0 credentials in the
 4. Set Application type to **Web application**.
 5. Add your application's API URL to the **Authorized redirect URIs**.
    - Note: The URI must end with exactly `/api/auth/google/callback`.
-   - Example if using Pages Functions: `https://social-blueprint-ai.pages.dev/api/auth/google/callback`
-   - Example if using raw Worker: `https://social-blueprint-worker.<your-subdomain>.workers.dev/api/auth/google/callback`
+   - Example if using Pages Functions: `https://darpan.pages.dev/api/auth/google/callback`
+   - Example if using raw Worker: `https://darpan-worker.<your-subdomain>.workers.dev/api/auth/google/callback`
 6. Click **Create** and copy the Client ID and Client Secret.
 
 Set them in your Worker credentials:
@@ -116,7 +116,7 @@ wrangler deploy
 ```
 
 Note the Worker URL from the output — it looks like:
-`https://social-blueprint-worker.<your-subdomain>.workers.dev`
+`https://darpan-worker.<your-subdomain>.workers.dev`
 
 ---
 
@@ -125,18 +125,18 @@ Note the Worker URL from the output — it looks like:
 From the project root:
 
 ```bash
-VITE_API_URL=https://social-blueprint-worker.<your-subdomain>.workers.dev npm run build
+VITE_API_URL=https://darpan-worker.<your-subdomain>.workers.dev npm run build
 ```
 
 Then create a Cloudflare Pages project and deploy:
 
 ```bash
-wrangler pages project create social-blueprint-ai
-wrangler pages deploy dist --project-name=social-blueprint-ai
+wrangler pages project create darpan
+wrangler pages deploy dist --project-name=darpan
 ```
 
 Note the Pages URL — it looks like:
-`https://social-blueprint-ai.pages.dev`
+`https://darpan.pages.dev`
 
 ---
 
@@ -147,7 +147,7 @@ Now that you have the Pages URL, update the Worker's `APP_URL` secret so CORS is
 ```bash
 cd worker
 wrangler secret put APP_URL
-# paste: https://social-blueprint-ai.pages.dev
+# paste: https://darpan.pages.dev
 ```
 
 ---
@@ -184,7 +184,7 @@ Every push to `main` will now automatically:
 
 ## Step 9 — Verify the Deployment
 
-1. Open your Pages URL: `https://social-blueprint-ai.pages.dev`
+1. Open your Pages URL: `https://darpan.pages.dev`
 2. Sign in with the demo credentials
 3. Add a profile and run an AI audit to confirm end-to-end connectivity
 
@@ -196,7 +196,7 @@ Every push to `main` will now automatically:
 |------------------|----------------------------------------------|
 | Frontend only    | `npm run build && wrangler pages deploy dist` |
 | Worker only      | `cd worker && wrangler deploy`               |
-| Schema changes   | `cd worker && wrangler d1 execute social-blueprint-db --file=./schema.sql --remote` |
+| Schema changes   | `cd worker && wrangler d1 execute darpan-db --file=./schema.sql --remote` |
 | Secrets          | `cd worker && wrangler secret put <NAME>`    |
 
 Or just push to `main` — the GitHub Actions workflow handles all of the above automatically.
@@ -212,7 +212,7 @@ Or just push to `main` — the GitHub Actions workflow handles all of the above 
 | D1 reads        | 5,000,000 reads/day      |
 | D1 writes       | 100,000 writes/day       |
 
-Social Blueprint AI comfortably fits within the free tier for personal or small-team use.
+Darpan comfortably fits within the free tier for personal or small-team use.
 
 ---
 

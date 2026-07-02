@@ -1,15 +1,15 @@
 ---
-project: social-blueprint-ai
+project: darpan
 type: 
 status: active
 priority: medium
-tags: [project/social-blueprint-ai]
+tags: [project/darpan]
 ---
 
-# Social Blueprint AI API Documentation
+# Darpan API Documentation
 
 ## Base URL
-`https://social-blueprint-worker.your-subdomain.workers.dev/api/v1`
+`https://darpan-worker.your-subdomain.workers.dev/api/v1`
 
 ## Authentication
 All protected endpoints require a Bearer token in the `Authorization` header.

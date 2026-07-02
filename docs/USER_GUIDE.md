@@ -1,4 +1,4 @@
-# Social Blueprint AI — User Guide
+# Darpan — User Guide
 
 AI-powered social media content generation and management platform. Create, schedule, and analyze posts across your social accounts with intelligent AI assistance.
 
@@ -84,6 +84,6 @@ AI-powered social media content generation and management platform. Create, sche
 
 ## Support
 
-- **Email**: [social-blueprint@example.com](mailto:social-blueprint@example.com)
+- **Email**: [dpo@darpan.app](mailto:dpo@darpan.app)
 - **Response time**: Within 24 hours on business days
 - **Bug reports**: Include your account email, browser version, and steps to reproduce

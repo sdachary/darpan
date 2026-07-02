@@ -1,4 +1,4 @@
-# Privacy Policy — Social Blueprint AI
+# Privacy Policy — Darpan
 
 **Last updated:** June 3, 2026
 
@@ -53,7 +53,7 @@ If you are in the EEA, you have the right to:
 - Data portability
 - Withdraw consent at any time
 
-To exercise these rights: social-blueprint@example.com
+To exercise these rights: dpo@darpan.app
 
 ## 7. Cookies
 We use essential cookies for authentication and session management. We do not use tracking cookies or third-party analytics cookies.
@@ -65,5 +65,5 @@ The Service is not intended for users under 18. We do not knowingly collect data
 We may update this policy. Material changes will be communicated via email or in-app notification.
 
 ## 10. Contact
-Social Blueprint AI<br>
-social-blueprint@example.com
+Darpan<br>
+dpo@darpan.app

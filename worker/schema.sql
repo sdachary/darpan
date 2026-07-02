@@ -31,3 +31,22 @@ CREATE TABLE IF NOT EXISTS audits (
   FOREIGN KEY(profile_id) REFERENCES profiles(id),
   FOREIGN KEY(user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS consent_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  feature TEXT NOT NULL,
+  granted INTEGER NOT NULL DEFAULT 1,
+  granted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  revoked_at DATETIME,
+  FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS deletion_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE,
+  requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  processed_at DATETIME,
+  status TEXT DEFAULT 'pending',
+  FOREIGN KEY(user_id) REFERENCES users(id)
+);

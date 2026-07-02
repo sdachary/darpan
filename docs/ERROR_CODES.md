@@ -1,12 +1,12 @@
 ---
-project: social-blueprint-ai
+project: darpan
 type: 
 status: active
 priority: medium
-tags: [project/social-blueprint-ai]
+tags: [project/darpan]
 ---
 
-# Social Blueprint AI Error Codes
+# Darpan Error Codes
 
 | Code | HTTP Status | Description |
 |------|------------|-------------|

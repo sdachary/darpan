@@ -1,9 +1,9 @@
-# Terms of Service — Social Blueprint AI
+# Terms of Service — Darpan
 
 **Last updated:** June 3, 2026
 
 ## 1. Acceptance of Terms
-By accessing or using Social Blueprint AI ("the Service"), you agree to be bound by these Terms. If you do not agree, do not use the Service.
+By accessing or using Darpan ("the Service"), you agree to be bound by these Terms. If you do not agree, do not use the Service.
 
 ## 2. Description of Service
 AI-powered social media content generation and management platform.
@@ -29,12 +29,12 @@ Paid subscription tiers. See [PRICING.md](./PRICING.md) for current plans and li
 Your use of the Service is governed by our Privacy Policy, which is incorporated by reference.
 
 ## 7. Intellectual Property
-- The Service and its content are owned by Social Blueprint AI and its licensors
+- The Service and its content are owned by Darpan and its licensors
 - You retain ownership of any data you submit
 - We claim no intellectual property rights over your data
 
 ## 8. Limitation of Liability
-The Service is provided "as is" without warranty of any kind. Social Blueprint AI shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.
+The Service is provided "as is" without warranty of any kind. Darpan shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.
 
 ## 9. Termination
 We may terminate or suspend your access at any time, with or without cause, with or without notice. Upon termination, your right to use the Service immediately ceases.
@@ -46,4 +46,4 @@ We reserve the right to modify these terms at any time. We will notify users of 
 These terms shall be governed by the laws of India. Any disputes shall be resolved in the courts of [City, State].
 
 ## 12. Contact
-For questions about these terms: social-blueprint@example.com
+For questions about these terms: dpo@darpan.app

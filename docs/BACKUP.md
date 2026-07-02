@@ -1,21 +1,21 @@
-# Backup Strategy — Social Blueprint AI
+# Backup Strategy — Darpan
 
 ## Data Storage
 Cloudflare D1 database.
 
 ## Automated Backups
 - D1 has built-in automatic backups (30-day retention)
-- Manual: `npx wrangler d1 backup create social-blueprint-db`
+- Manual: `npx wrangler d1 backup create darpan-db`
 
 ## Manual Export
 ```bash
-npx wrangler d1 backup list social-blueprint-db
-npx wrangler d1 backup download social-blueprint-db <backup-id>
+npx wrangler d1 backup list darpan-db
+npx wrangler d1 backup download darpan-db <backup-id>
 ```
 
 ## Restore
 ```bash
-npx wrangler d1 backup restore social-blueprint-db <backup-id>
+npx wrangler d1 backup restore darpan-db <backup-id>
 ```
 
 ## RTO / RPO

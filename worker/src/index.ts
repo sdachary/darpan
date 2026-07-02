@@ -72,7 +72,7 @@ const rateLimitAuth = async (c: any, next: any) => {
 
 // Auth middleware (v1)
 const authMiddleware = async (c: any, next: any) => {
-  const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health', '/api/v1/auth/google/url', '/api/v1/auth/google/callback'];
+  const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health',   '/api/v1/auth/google/url', '/api/v1/auth/google/callback', '/api/v1/privacy/dpo'];
   if (publicPaths.includes(c.req.path)) {
     await next();
     return;
@@ -120,7 +120,7 @@ app.get('/api/docs', swaggerUI({ url: '/api/v1/openapi.json' }));
 v1.get('/openapi.json', (c) => {
   return c.json({
     openapi: '3.0.0',
-    info: { title: 'Social Blueprint AI API', version: '1.0.0', description: 'Production API for SaaS Dashboard' },
+    info: { title: 'Darpan API', version: '1.0.0', description: 'Social media AI analytics — DPDP compliant' },
     servers: [{ url: '/api/v1' }],
     paths: {
       '/health': { get: { summary: 'Health check', responses: { '200': { description: 'OK' } } } },
@@ -441,6 +441,129 @@ v1.post('/ai/analyze', async (c) => {
   }>();
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
   return c.json({ data: JSON.parse(text) });
+});
+
+// DPDP Consent Management
+const consentFeatureSchema = z.object({
+  feature: z.string().min(1).max(100),
+  granted: z.boolean(),
+});
+
+v1.post('/consent', async (c) => {
+  const user = c.get('user');
+  const body = await c.req.json();
+  const { feature, granted } = consentFeatureSchema.parse(body);
+
+  if (granted) {
+    await c.env.DB.prepare(
+      'INSERT INTO consent_records (user_id, feature, granted) VALUES (?, ?, 1) ON CONFLICT DO NOTHING'
+    ).bind(user.userId, feature).run();
+  } else {
+    await c.env.DB.prepare(
+      'UPDATE consent_records SET granted = 0, revoked_at = CURRENT_TIMESTAMP WHERE user_id = ? AND feature = ?'
+    ).bind(user.userId, feature).run();
+  }
+
+  return c.json({ data: { feature, granted } });
+});
+
+v1.get('/consent', async (c) => {
+  const user = c.get('user');
+  const { results } = await c.env.DB.prepare(
+    'SELECT feature, granted, granted_at, revoked_at FROM consent_records WHERE user_id = ?'
+  ).bind(user.userId).all();
+  return c.json({ data: results });
+});
+
+// Data Export
+v1.post('/account/export', async (c) => {
+  const user = c.get('user');
+
+  const userData = await c.env.DB.prepare(
+    'SELECT id, email, subscription_plan, created_at FROM users WHERE id = ?'
+  ).bind(user.userId).first();
+
+  const profiles = await c.env.DB.prepare(
+    'SELECT * FROM profiles WHERE user_id = ?'
+  ).bind(user.userId).all();
+
+  const audits = await c.env.DB.prepare(
+    'SELECT * FROM audits WHERE user_id = ?'
+  ).bind(user.userId).all();
+
+  const consents = await c.env.DB.prepare(
+    'SELECT feature, granted, granted_at, revoked_at FROM consent_records WHERE user_id = ?'
+  ).bind(user.userId).all();
+
+  return c.json({
+    data: {
+      exported_at: new Date().toISOString(),
+      user: userData,
+      profiles: profiles.results,
+      audits: audits.results,
+      consents: consents.results,
+    }
+  });
+});
+
+// Account Deletion (Erasure)
+v1.post('/account/delete', async (c) => {
+  const user = c.get('user');
+
+  const existing = await c.env.DB.prepare(
+    'SELECT id FROM deletion_requests WHERE user_id = ? AND status = ?'
+  ).bind(user.userId, 'pending').first();
+
+  if (existing) {
+    return c.json({ error: { code: 'CONFLICT', message: 'Deletion request already pending' } }, 409);
+  }
+
+  await c.env.DB.prepare(
+    'INSERT INTO deletion_requests (user_id) VALUES (?)'
+  ).bind(user.userId).run();
+
+  await c.env.DB.prepare(
+    'DELETE FROM consent_records WHERE user_id = ?'
+  ).bind(user.userId).run();
+
+  await c.env.DB.prepare(
+    'DELETE FROM audits WHERE user_id = ?'
+  ).bind(user.userId).run();
+
+  const profileIds = await c.env.DB.prepare(
+    'SELECT id FROM profiles WHERE user_id = ?'
+  ).bind(user.userId).all();
+
+  for (const p of profileIds.results) {
+    await c.env.DB.prepare('DELETE FROM audits WHERE profile_id = ?').bind(p.id).run();
+  }
+
+  await c.env.DB.prepare(
+    'DELETE FROM profiles WHERE user_id = ?'
+  ).bind(user.userId).run();
+
+  await c.env.DB.prepare(
+    'DELETE FROM users WHERE id = ?'
+  ).bind(user.userId).run();
+
+  await c.env.DB.prepare(
+    'UPDATE deletion_requests SET status = ?, processed_at = CURRENT_TIMESTAMP WHERE user_id = ?'
+  ).bind('completed', user.userId).run();
+
+  return c.json({ data: { message: 'Account permanently deleted' } });
+});
+
+// DPO Information (public)
+v1.get('/privacy/dpo', (c) => {
+  return c.json({
+    data: {
+      officer: 'Data Protection Officer',
+      email: 'dpo@darpan.app',
+      response_time: '72 hours',
+      jurisdiction: 'India (DPDP Act 2023)',
+      address: 'Bengaluru, Karnataka, India',
+    }
+  });
 });
 
 // Stripe Checkout

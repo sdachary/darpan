@@ -11,13 +11,13 @@ export default function Terms() {
         </Link>
 
         <h1 className="text-4xl font-bold text-slate-900 mb-2">Terms of Service</h1>
-        <p className="text-slate-500 mb-10">Social Blueprint AI — Last updated: June 3, 2026</p>
+        <p className="text-slate-500 mb-10">Darpan — Last updated: June 3, 2026</p>
 
         <div className="space-y-10">
           <section>
             <h2 className="text-2xl font-bold text-slate-900 mb-3">1. Acceptance of Terms</h2>
             <p className="text-slate-600 leading-relaxed">
-              By accessing or using Social Blueprint AI ("the Service"), you agree to be bound by these Terms. If you do not agree, do not use the Service.
+              By accessing or using Darpan ("the Service"), you agree to be bound by these Terms. If you do not agree, do not use the Service.
             </p>
           </section>
 
@@ -90,7 +90,7 @@ export default function Terms() {
             <ul className="space-y-2 text-slate-600">
               <li className="flex items-start gap-2">
                 <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
-                The Service and its content are owned by Social Blueprint AI and its licensors
+                The Service and its content are owned by Darpan and its licensors
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
@@ -106,7 +106,7 @@ export default function Terms() {
           <section>
             <h2 className="text-2xl font-bold text-slate-900 mb-3">8. Limitation of Liability</h2>
             <p className="text-slate-600 leading-relaxed">
-              The Service is provided "as is" without warranty of any kind. Social Blueprint AI shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.
+              The Service is provided "as is" without warranty of any kind. Darpan shall not be liable for any indirect, incidental, or consequential damages arising from your use of the Service.
             </p>
           </section>
 

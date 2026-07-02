@@ -1,12 +1,12 @@
 ---
-project: social-blueprint-ai
+project: darpan
 type: 
 status: active
 priority: medium
-tags: [project/social-blueprint-ai]
+tags: [project/darpan]
 ---
 
-# Social Blueprint AI
+# Darpan
 
 AI-powered social media audit and growth strategy tool built with React + Vite (frontend) and Cloudflare Workers + D1 (backend).
 
@@ -21,7 +21,7 @@ curl -H "X-API-Key: $MCP_API_KEY" localhost:3000/api/health
 ```
 
 **Task flow:**
-- Social audits → social-blueprint-ai API
+- Social audits → darpan API
 - Content generation → Claude Code via `/api/ai/execute`
 - Fast analysis → Gemini via `/api/ai/execute` (strategy=fast)
 

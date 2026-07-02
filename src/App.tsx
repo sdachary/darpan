@@ -14,6 +14,8 @@ import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Guide from './pages/Guide';
 import Security from './pages/Security';
+import Dpo from './pages/Dpo';
+import CookieConsent from './components/CookieConsent';
 import { isAuthenticated } from './lib/auth';
 
 export default function App() {
@@ -27,11 +29,13 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <CookieConsent />
       <Routes>
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/guide" element={<Guide />} />
         <Route path="/security" element={<Security />} />
+        <Route path="/dpo" element={<Dpo />} />
         {!isAuth ? (
           <>
             <Route path="/" element={<Landing />} />

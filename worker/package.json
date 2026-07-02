@@ -1,11 +1,11 @@
 {
-  "name": "social-blueprint-worker",
+  "name": "darpan-worker",
   "version": "0.0.0",
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 execute social-blueprint-db --file=./schema.sql"
+    "db:migrate": "wrangler d1 execute darpan-db --file=./schema.sql"
   },
   "dependencies": {
     "@hono/swagger-ui": "^0.6.1",

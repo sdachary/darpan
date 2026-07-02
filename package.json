@@ -11,7 +11,7 @@
     "clean": "rm -rf dist",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "d1:init": "wrangler d1 execute social-blueprint-db --local --file=schema.sql"
+    "d1:init": "wrangler d1 execute darpan-db --local --file=schema.sql"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

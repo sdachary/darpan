@@ -11,13 +11,13 @@ export default function Security() {
         </Link>
 
         <h1 className="text-4xl font-bold text-slate-900 mb-2">Security Policy</h1>
-        <p className="text-slate-500 mb-10">Social Blueprint AI</p>
+        <p className="text-slate-500 mb-10">Darpan</p>
 
         <div className="space-y-10">
           <section>
             <h2 className="text-2xl font-bold text-slate-900 mb-3">Supported Versions</h2>
             <p className="text-slate-600 leading-relaxed">
-              Only the latest deployed version of Social Blueprint AI receives security updates.
+              Only the latest deployed version of Darpan receives security updates.
             </p>
           </section>
 
@@ -28,7 +28,7 @@ export default function Security() {
             </p>
             <p className="text-slate-600 leading-relaxed mb-4">
               <strong className="text-slate-900">Email:</strong>{' '}
-              <a href="mailto:social-blueprint@example.com" className="text-indigo-600 hover:underline">social-blueprint@example.com</a>
+              <a href="mailto:dpo@darpan.app" className="text-indigo-600 hover:underline">dpo@darpan.app</a>
             </p>
             <p className="text-slate-600 leading-relaxed mb-4">
               <strong className="text-slate-900">Do not</strong> file a public GitHub issue or discuss the vulnerability in public forums.

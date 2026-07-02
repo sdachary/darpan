@@ -1,4 +1,4 @@
-# Social Blueprint AI Pricing
+# Darpan Pricing
 
 ## Free — $0/month
 - 1 social media audit

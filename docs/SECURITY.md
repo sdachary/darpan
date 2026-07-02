@@ -1,12 +1,12 @@
-# Security Policy — Social Blueprint AI
+# Security Policy — Darpan
 
 ## Supported Versions
-Only the latest deployed version of Social Blueprint AI receives security updates.
+Only the latest deployed version of Darpan receives security updates.
 
 ## Reporting a Vulnerability
 We take security seriously. If you discover a security vulnerability, please report it privately:
 
-**Email:** social-blueprint@example.com
+**Email:** dpo@darpan.app
 
 **Do not** file a public GitHub issue or discuss the vulnerability in public forums.
 
