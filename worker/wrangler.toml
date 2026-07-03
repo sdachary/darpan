@@ -6,11 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "darpan-db"
-database_id = "YOUR_D1_DATABASE_ID"
+database_id = "{D1_DATABASE_ID}"
 
 [[kv_namespaces]]
 binding = "KV"
-id = "YOUR_KV_NAMESPACE_ID"
+id = "{KV_NAMESPACE_ID}"
 
 [triggers]
 crons = ["0 6 * * *"]

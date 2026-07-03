@@ -1,17 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "social-blueprint-ai",
+  "name": "darpan",
   "pages_build_output_dir": "dist",
   "compatibility_date": "2024-03-22",
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "social-blueprint-db",
-      "database_id": "b9b39c77-9029-4111-bae2-ed02d71f7375"
+      "database_name": "darpan-db",
+      "database_id": "{D1_DATABASE_ID}"
     }
   ],
   "vars": {
-    "APP_URL": "https://social-blueprint-ai.pages.dev",
+    "APP_URL": "https://darpan.pages.dev",
     "ENVIRONMENT": "production",
     "JWT_SECRET": "SET_IN_CLOUDFLARE_DASHBOARD"
   }
