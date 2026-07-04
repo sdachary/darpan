@@ -18,12 +18,12 @@ import {
   Calendar,
   MousePointer2,
   FileText,
-  Instagram,
-  Facebook,
-  Linkedin,
-  Youtube,
-  Twitter,
-  MessageSquare,
+  Camera,
+  ThumbsUp,
+  Briefcase,
+  Video as YoutubeIcon,
+  AtSign,
+  MessageCircle,
   Ghost
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -36,13 +36,13 @@ import { apiFetch } from '../lib/apiClient';
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
 const PLATFORMS = [
-  { name: 'Instagram', icon: Instagram, color: 'text-pink-600' },
-  { name: 'Facebook', icon: Facebook, color: 'text-blue-600' },
-  { name: 'LinkedIn', icon: Linkedin, color: 'text-blue-700' },
-  { name: 'YouTube', icon: Youtube, color: 'text-red-600' },
-  { name: 'Pinterest', icon: Globe, color: 'text-red-500' },
-  { name: 'Reddit', icon: MessageSquare, color: 'text-orange-600' },
-  { name: 'X', icon: Twitter, color: 'text-slate-900' },
+  { name: 'Instagram', icon: Camera, color: 'text-pink-600' },
+  { name: 'Facebook', icon: ThumbsUp, color: 'text-blue-600' },
+  { name: 'LinkedIn', icon: Briefcase, color: 'text-blue-700' },
+  { name: 'YouTube', icon: YoutubeIcon, color: 'text-red-600' },
+  { name: 'TikTok', icon: Ghost, color: 'text-slate-800' },
+  { name: 'Reddit', icon: MessageCircle, color: 'text-orange-600' },
+  { name: 'X', icon: AtSign, color: 'text-slate-900' },
   { name: 'Snapchat', icon: Ghost, color: 'text-yellow-500' },
 ];
 
@@ -356,7 +356,7 @@ export default function Audit() {
                   >
                     <div className="p-8 bg-slate-900 rounded-2xl flex flex-col items-center justify-center gap-6 text-white">
                       <div className="flex items-center gap-4">
-                        {React.createElement(PLATFORMS.find(p => p.name === formData.platform)?.icon || Instagram, { size: 40 })}
+                        {React.createElement(PLATFORMS.find(p => p.name === formData.platform)?.icon || Camera, { size: 40 })}
                         <div className="h-8 w-[1px] bg-white/20" />
                         <Zap className="text-amber-400" size={40} />
                       </div>

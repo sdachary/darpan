@@ -2,12 +2,12 @@ import React from 'react';
 import { 
   Users, 
   TrendingUp, 
-  MessageSquare, 
+  MessageCircle, 
   Plus,
-  Instagram,
-  Linkedin,
-  Twitter,
-  Youtube,
+  Camera,
+  Briefcase,
+  AtSign,
+  Video,
   ArrowRight
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -15,10 +15,10 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../lib/apiClient';
 
 const platformIcons = {
-  Instagram: Instagram,
-  LinkedIn: Linkedin,
-  X: Twitter,
-  YouTube: Youtube,
+  Instagram: Camera,
+  LinkedIn: Briefcase,
+  X: AtSign,
+  YouTube: Video,
 };
 
 export default function Dashboard() {
@@ -91,7 +91,7 @@ export default function Dashboard() {
         >
           <div className="flex items-center gap-4">
             <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
-              <MessageSquare size={24} />
+              <MessageCircle size={24} />
             </div>
             <div>
               <p className="text-sm text-slate-500 font-medium">Total Audits</p>
@@ -124,7 +124,7 @@ export default function Dashboard() {
             </div>
           ) : (
             profiles.map((profile, i) => {
-              const Icon = platformIcons[profile.platform as keyof typeof platformIcons] || Instagram;
+              const Icon = platformIcons[profile.platform as keyof typeof platformIcons] || Camera;
               return (
                 <motion.div 
                   key={profile.id}

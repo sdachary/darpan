@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Mail, Lock, Chrome, ArrowRight, Loader2 } from 'lucide-react';
+import { Target, Mail, Lock, Globe, ArrowRight, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { login, register, loginWithGoogle } from '../lib/auth';
@@ -154,7 +154,7 @@ export default function Login() {
             disabled={loading}
             className="w-full py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold flex items-center justify-center gap-3 hover:bg-slate-50 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            <Chrome size={20} />
+            <Globe size={20} />
             Google Account
           </button>
 
