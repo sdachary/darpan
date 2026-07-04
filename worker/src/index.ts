@@ -79,7 +79,8 @@ const authMiddleware = async (c: any, next: any) => {
   }
 
   const authHeader = c.req.header('Authorization');
-  const token = authHeader?.replace('Bearer ', '');
+  const cookieToken = c.req.header('Cookie')?.split(';').find((p: string) => p.trim().startsWith('darpan_token='))?.split('=')[1];
+  const token = authHeader?.replace('Bearer ', '') || cookieToken;
 
   if (!token) {
     return c.json({ error: { code: 'UNAUTHORIZED', message: 'Missing token' } }, 401);
@@ -230,7 +231,9 @@ v1.get('/auth/google/callback', async (c) => {
 
   const token = await generateToken(user.id, user.email, c.env);
   const appUrl = (c.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
-  
+  const cookieOpts = `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${7 * 86400}`;
+  c.header('Set-Cookie', `darpan_token=${token}; ${cookieOpts}`);
+
   return c.redirect(`${appUrl}/login?token=${token}`);
 });
 
@@ -247,6 +250,8 @@ v1.post('/auth/login', rateLimitAuth, async (c) => {
   }
 
   const token = await generateToken(user.id, user.email, c.env);
+  const cookieOpts = `HttpOnly${c.env.ENVIRONMENT === 'production' ? '; Secure' : ''}; SameSite=Lax; Path=/; Max-Age=${7 * 86400}`;
+  c.header('Set-Cookie', `darpan_token=${token}; ${cookieOpts}`);
   return c.json({ data: { token, user: { id: user.id, email: user.email } } });
 });
 
@@ -269,6 +274,8 @@ v1.post('/auth/register', rateLimitAuth, async (c) => {
 
   const userId = result.meta.last_row_id;
   const token = await generateToken(userId, email, c.env);
+  const cookieOpts = `HttpOnly${c.env.ENVIRONMENT === 'production' ? '; Secure' : ''}; SameSite=Lax; Path=/; Max-Age=${7 * 86400}`;
+  c.header('Set-Cookie', `darpan_token=${token}; ${cookieOpts}`);
   return c.json({ data: { token, user: { id: userId, email } } }, 201);
 });
 
