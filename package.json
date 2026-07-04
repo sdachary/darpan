@@ -16,8 +16,8 @@
     "d1:init": "wrangler d1 execute darpan-db --local --file=schema.sql"
   },
   "dependencies": {
-    "@google/genai": "^1.29.0",
-    "@hono/zod-validator": "^0.7.6",
+    "@google/genai": "^2.10.0",
+    "@hono/zod-validator": "^0.8.0",
     "@tailwindcss/vite": "^4.3.2",
     "@vitejs/plugin-react": "^6.0.3",
     "clsx": "^2.1.1",
