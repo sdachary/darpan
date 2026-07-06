@@ -10,7 +10,18 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { apiFetch } from '../lib/apiClient';
-import { generatePDF } from '../lib/pdf';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+
+async function generatePDF(elementId: string, filename: string) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false, backgroundColor: '#f8fafc' });
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width / 2, canvas.height / 2] });
+  pdf.addImage(imgData, 'PNG', 0, 0, canvas.width / 2, canvas.height / 2);
+  pdf.save(`${filename}.pdf`);
+}
 
 export default function Reports() {
   const [reports, setReports] = React.useState<any[]>([]);
@@ -18,10 +29,10 @@ export default function Reports() {
 
   React.useEffect(() => {
     // In a real app, we'd fetch all audits for the user
-    apiFetch('/api/profiles')
+    apiFetch('/api/v1/profiles')
       .then(async (profiles) => {
         const audits = await Promise.all(profiles.map(async (p: any) => {
-          const audit = await apiFetch(`/api/audits/${p.id}`).catch(() => null);
+          const audit = await apiFetch(`/api/v1/audits/${p.id}`).catch(() => null);
           return audit ? { ...audit, profile: p } : { profile: p };
         }));
         setReports(audits.filter(a => a.id));

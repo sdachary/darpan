@@ -5,13 +5,9 @@ import Dashboard from './pages/Dashboard';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import CookieConsent from './components/CookieConsent';
-import PageLoading from './components/PageLoading';
 import { isAuthenticated } from './lib/auth';
 
 const Audit = React.lazy(() => import('./pages/Audit'));
-const Strategy = React.lazy(() => import('./pages/Strategy'));
-const GridPlanner = React.lazy(() => import('./pages/GridPlanner'));
-const BrandKit = React.lazy(() => import('./pages/BrandKit'));
 const Pricing = React.lazy(() => import('./pages/Pricing'));
 const Reports = React.lazy(() => import('./pages/Reports'));
 const Settings = React.lazy(() => import('./pages/Settings'));
@@ -22,7 +18,7 @@ const Security = React.lazy(() => import('./pages/Security'));
 const Dpo = React.lazy(() => import('./pages/Dpo'));
 
 const L = ({ children }: { children: React.ReactNode }) => (
-  <Suspense fallback={<PageLoading />}>{children}</Suspense>
+  <Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" /><p className="text-sm text-slate-500">Loading...</p></div></div>}>{children}</Suspense>
 );
 
 export default function App() {
@@ -53,9 +49,6 @@ export default function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="audit" element={<L><Audit /></L>} />
-            <Route path="strategy" element={<L><Strategy /></L>} />
-            <Route path="grid" element={<L><GridPlanner /></L>} />
-            <Route path="brand-kit" element={<L><BrandKit /></L>} />
             <Route path="pricing" element={<L><Pricing /></L>} />
             <Route path="reports" element={<L><Reports /></L>} />
             <Route path="settings" element={<L><Settings /></L>} />

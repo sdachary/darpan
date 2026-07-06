@@ -26,7 +26,7 @@ export default function Dashboard() {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    apiFetch('/api/profiles')
+    apiFetch('/api/v1/profiles')
       .then(data => {
         setProfiles(data);
         setLoading(false);

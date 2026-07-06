@@ -27,10 +27,33 @@ import {
   Ghost
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { analyzeProfile } from '../services/geminiService';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useSearchParams } from 'react-router-dom';
-import { generatePDF } from '../lib/pdf';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+
+interface AuditData {
+  audit: { positioning: string; contentPillars: string[]; postingFrequency: string; engagementAnalysis: string; bestFormat: string; captionStyle: string; ctaQuality: string; hashtagStrategy: string; visualConsistency: string; strengths: string[]; weaknesses: string[]; opportunities: string[] };
+  bioOptimizations: { professional: string; authority: string; conversion: string };
+  strategy: { contentIdeas: string[]; reelConcepts: { title: string; hook: string; visual: string }[]; carouselFrameworks: string[]; hookTemplates: string[]; ctaSuggestions: string[]; calendar30Day: { day: number; topic: string; type: string }[] };
+  adaptation: { platform: string; strategy: string; format: string }[];
+  gridPlans: { name: string; posts: { type: string; headline: string; visualTheme: string; colorStyle: string; layout: string }[] }[];
+  brandKit: { positioning: string; mission: string; vision: string; tone: string; colors: string[]; fonts: string[]; visualDirection: string; moodboard: string; hashtags: string[]; keywords: string[] };
+}
+
+async function analyzeProfile(platform: string, handle: string, stats: any): Promise<AuditData> {
+  return apiFetch('/api/v1/ai/analyze', { method: 'POST', body: JSON.stringify({ platform, handle, stats }) });
+}
+
+async function generatePDF(elementId: string, filename: string) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false, backgroundColor: '#f8fafc' });
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width / 2, canvas.height / 2] });
+  pdf.addImage(imgData, 'PNG', 0, 0, canvas.width / 2, canvas.height / 2);
+  pdf.save(`${filename}.pdf`);
+}
 import { apiFetch } from '../lib/apiClient';
 
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -74,7 +97,7 @@ export default function Audit() {
   React.useEffect(() => {
     if (profileId) {
       setLoading(true);
-      apiFetch(`/api/audits/${profileId}`)
+      apiFetch(`/api/v1/audits/${profileId}`)
         .then(data => {
           if (data && data.data) {
             setAuditResult(JSON.parse(data.data));
@@ -103,7 +126,7 @@ export default function Audit() {
     setError(null);
     
     try {
-      const profileData = await apiFetch('/api/profiles', {
+      const profileData = await       apiFetch('/api/v1/profiles', {
         method: 'POST',
         body: JSON.stringify({
           platform: formData.platform,
@@ -122,7 +145,7 @@ export default function Audit() {
       }
       setAuditResult(result);
 
-      await apiFetch('/api/audits', {
+      await apiFetch('/api/v1/audits', {
         method: 'POST',
         body: JSON.stringify({
           profileId: profileData.id,

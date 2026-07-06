@@ -9,13 +9,13 @@ import {
   Settings,
   LogOut,
   Menu,
-  X
+  X,
+  Languages
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { cn } from '../lib/utils';
 import { logout } from '../lib/auth';
-import LanguageSwitcher from './LanguageSwitcher';
+import { SUPPORTED_LANGUAGES } from '../i18n';
 
 const navItems = [
   { icon: LayoutDashboard, key: 'dashboard', path: '/' },
@@ -29,7 +29,7 @@ const navItems = [
 ];
 
 export default function Sidebar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -55,10 +55,7 @@ export default function Sidebar() {
         {isOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
-      <div className={cn(
-        "fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transition-transform duration-300 lg:translate-x-0",
-        !isOpen && "-translate-x-full"
-      )}>
+      <div className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transition-transform duration-300 lg:translate-x-0 ${!isOpen ? '-translate-x-full' : ''}`}>
         <div className="flex flex-col h-full">
           <div className="p-6">
             <h1 className="text-xl font-bold text-indigo-600 flex items-center gap-2">
@@ -76,12 +73,7 @@ export default function Sidebar() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
-                    isActive 
-                      ? "bg-indigo-50 text-indigo-600" 
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  )}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
                 >
                   <item.icon size={20} />
                   {t(`nav.${item.key}`)}
@@ -92,7 +84,20 @@ export default function Sidebar() {
 
           <div className="p-4 border-t border-slate-200 space-y-2">
             <div className="px-4">
-              <LanguageSwitcher />
+              <div className="flex items-center gap-1.5">
+                <Languages size={16} className="text-slate-400" />
+                <select
+                  value={i18n.language}
+                  onChange={(e) => i18n.changeLanguage(e.target.value)}
+                  className="text-xs bg-transparent border border-slate-200 rounded-md px-2 py-1 text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                >
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.flag} {lang.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
             <button 
               onClick={logout}

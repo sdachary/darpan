@@ -99,8 +99,6 @@ const v1 = new Hono<{ Bindings: Env; Variables: Variables }>();
 v1.use('*', authMiddleware);
 
 app.route('/api/v1', v1);
-// Keep legacy /api routes temporarily as aliases
-app.route('/api', v1);
 
 // Error handling
 app.onError((err, c) => {
@@ -143,12 +141,7 @@ v1.get('/openapi.json', (c) => {
 v1.get('/health', (c) => c.json({ data: { status: 'ok' } }));
 
 // Auth Endpoints
-const passwordSchema = z.string()
-  .min(12, 'Password must be at least 12 characters')
-  .regex(/[A-Z]/, 'Must contain uppercase letter')
-  .regex(/[a-z]/, 'Must contain lowercase letter')
-  .regex(/[0-9]/, 'Must contain number')
-  .regex(/[!@#$%^&*]/, 'Must contain special character (!@#$%^&*)');
+const passwordSchema = z.string().min(12, 'Password must be at least 12 characters').regex(/[A-Z]/, 'Must contain uppercase letter').regex(/[a-z]/, 'Must contain lowercase letter').regex(/[0-9]/, 'Must contain number').regex(/[!@#$%^&*]/, 'Must contain special character (!@#$%^&*)');
 
 const authSchema = z.object({
   email: z.string().email().max(255),
@@ -162,11 +155,6 @@ v1.get('/auth/google/url', async (c) => {
   // Use explicit URL from config if possible
   const baseUrl = c.env.APP_URL || c.req.url;
   const redirectUri = new URL('/api/v1/auth/google/callback', baseUrl).toString();
-  
-  // Basic validation to avoid open redirects
-  if (c.env.APP_URL && !redirectUri.startsWith(c.env.APP_URL)) {
-    return c.json({ error: { code: 'FORBIDDEN', message: 'Invalid origin' } }, 403);
-  }
 
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   authUrl.searchParams.set('client_id', clientId);
@@ -290,34 +278,13 @@ const profileSchema = z.object({
   engagement_rate: z.number().optional(),
 });
 
-function sanitizeInput(str: string): string {
-  return str.replace(/[<>\"'&]/g, (char) => {
-    const entities: Record<string, string> = {
-      '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;', '&': '&amp;'
-    };
-    return entities[char] || char;
-  });
-}
-
-function stripHtml(str: string): string {
-  return str.replace(/<[^>]*>/g, '');
-}
-
-function sanitizeUrl(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (['http:', 'https:'].includes(parsed.protocol)) {
-      return parsed.toString();
-    }
-  } catch {}
-  return null;
-}
-
 function sanitizeProfile(data: z.infer<typeof profileSchema>): z.infer<typeof profileSchema> {
+  const sanitize = (s: string) => s.replace(/[<>"'&]/g, c => ({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;','&':'&amp;'})[c]||c).replace(/<[^>]*>/g, '');
+  const safeUrl = (url: string) => { try { const p = new URL(url); return ['http:','https:'].includes(p.protocol) ? p.toString() : null; } catch { return null; }};
   return {
-    platform: stripHtml(sanitizeInput(data.platform)),
-    handle: stripHtml(sanitizeInput(data.handle)),
-    profile_url: data.profile_url ? (sanitizeUrl(data.profile_url) || '') : undefined,
+    platform: sanitize(data.platform),
+    handle: sanitize(data.handle),
+    profile_url: data.profile_url ? (safeUrl(data.profile_url) || '') : undefined,
     followers: data.followers,
     following: data.following,
     total_posts: data.total_posts,

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Check, Shield } from 'lucide-react';
-import { cn } from '../lib/utils';
 import { apiFetch } from '../lib/apiClient';
 
 const plans = [
@@ -40,7 +39,7 @@ export default function Pricing() {
     if (planName === 'Free') return;
     
     try {
-      const data = await apiFetch('/api/create-checkout-session', {
+      const data = await apiFetch('/api/v1/create-checkout-session', {
         method: 'POST',
         body: JSON.stringify({ priceId: 'price_mock_' + planName.toLowerCase() }),
       });
@@ -68,12 +67,7 @@ export default function Pricing() {
         {plans.map((plan) => (
           <div 
             key={plan.name}
-            className={cn(
-              "relative bg-white p-8 rounded-3xl border transition-all duration-300",
-              plan.popular 
-                ? "border-indigo-600 shadow-xl scale-105 z-10" 
-                : "border-slate-200 shadow-sm hover:shadow-md"
-            )}
+            className={`relative bg-white p-8 rounded-3xl border transition-all duration-300 ${plan.popular ? 'border-indigo-600 shadow-xl scale-105 z-10' : 'border-slate-200 shadow-sm hover:shadow-md'}`}
           >
             {plan.popular && (
               <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
@@ -103,14 +97,7 @@ export default function Pricing() {
 
             <button 
               onClick={() => handleUpgrade(plan.name)}
-              className={cn(
-                "w-full py-4 rounded-xl font-bold transition-all",
-                plan.current 
-                  ? "bg-slate-100 text-slate-400 cursor-default" 
-                  : plan.popular
-                    ? "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200"
-                    : "bg-slate-900 text-white hover:bg-slate-800"
-              )}
+              className={`w-full py-4 rounded-xl font-bold transition-all ${plan.current ? 'bg-slate-100 text-slate-400 cursor-default' : plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
             >
               {plan.buttonText}
             </button>
