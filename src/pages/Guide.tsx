@@ -2,21 +2,6 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-function Code({ children }: { children: React.ReactNode }) {
-  return (
-    <code className="px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded-md text-sm font-mono">
-      {children}
-    </code>
-  );
-}
-
-function CodeBlock({ children }: { children: React.ReactNode }) {
-  return (
-    <pre className="bg-slate-900 text-slate-100 rounded-2xl p-5 overflow-x-auto text-sm font-mono leading-relaxed">
-      <code>{children}</code>
-    </pre>
-  );
-}
 
 function Table({ headers, rows }: { headers: string[]; rows: string[][] }) {
   return (

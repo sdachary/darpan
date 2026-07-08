@@ -1,8 +1,11 @@
 import { Hono } from 'hono';
+import type { Context, Next } from 'hono';
 import { swaggerUI } from '@hono/swagger-ui';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { z } from 'zod';
+
+type AppContext = Context<{ Bindings: Env; Variables: Variables }>;
 import { generateToken, verifyToken, hashPassword, verifyPassword } from './auth';
 import { checkKV } from './rate-limit';
 
@@ -49,7 +52,7 @@ app.use('*', async (c, next) => {
 });
 
 // General rate limit middleware (100 req/min per IP)
-const generalRateLimit = async (c: any, next: any) => {
+const generalRateLimit = async (c: AppContext, next: Next) => {
   const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
   const allowed = await checkKV(c.env, `general:${ip}`, 100, 60_000);
   if (!allowed) {
@@ -61,7 +64,7 @@ const generalRateLimit = async (c: any, next: any) => {
 app.use('*', generalRateLimit);
 
 // Rate limit middleware
-const rateLimitAuth = async (c: any, next: any) => {
+const rateLimitAuth = async (c: AppContext, next: Next) => {
   const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
   const allowed = await checkKV(c.env, `auth:${ip}`, 5, 900_000);
   if (!allowed) {
@@ -71,7 +74,7 @@ const rateLimitAuth = async (c: any, next: any) => {
 };
 
 // Auth middleware (v1)
-const authMiddleware = async (c: any, next: any) => {
+const authMiddleware = async (c: AppContext, next: Next) => {
   const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health',   '/api/v1/auth/google/url', '/api/v1/auth/google/callback', '/api/v1/privacy/dpo'];
   if (publicPaths.includes(c.req.path)) {
     await next();
@@ -90,7 +93,7 @@ const authMiddleware = async (c: any, next: any) => {
     const user = await verifyToken(token, c.env);
     c.set('user', user);
     await next();
-  } catch (error) {
+  } catch {
     return c.json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired token' } }, 401);
   }
 };
@@ -591,7 +594,7 @@ v1.post('/create-checkout-session', async (c) => {
 });
 
 // Scheduled CRON handler — processes deletion requests past 30-day cooling period
-async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+async function scheduled(event: ScheduledEvent, env: Env, _ctx: ExecutionContext) {
   const { results } = await env.DB.prepare(
     `SELECT id, user_id FROM deletion_requests 
      WHERE status = 'pending' 

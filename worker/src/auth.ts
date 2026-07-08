@@ -1,12 +1,14 @@
 import { SignJWT, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 
-const getSecret = (env: any) => {
+interface TokenEnv { JWT_SECRET: string }
+
+const getSecret = (env: TokenEnv) => {
   if (!env.JWT_SECRET) throw new Error('JWT_SECRET is required in production');
   return new TextEncoder().encode(env.JWT_SECRET);
 };
 
-export async function generateToken(userId: number, email: string, env: any): Promise<string> {
+export async function generateToken(userId: number, email: string, env: TokenEnv): Promise<string> {
   const secret = getSecret(env);
   return await new SignJWT({ userId, email })
     .setProtectedHeader({ alg: 'HS256' })
@@ -14,7 +16,7 @@ export async function generateToken(userId: number, email: string, env: any): Pr
     .sign(secret);
 }
 
-export async function verifyToken(token: string, env: any): Promise<{ userId: number; email: string }> {
+export async function verifyToken(token: string, env: TokenEnv): Promise<{ userId: number; email: string }> {
   const secret = getSecret(env);
   try {
     const verified = await jwtVerify(token, secret);
@@ -22,7 +24,7 @@ export async function verifyToken(token: string, env: any): Promise<{ userId: nu
       userId: verified.payload.userId as number,
       email: verified.payload.email as string,
     };
-  } catch (error) {
+  } catch {
     throw new Error('Invalid or expired token');
   }
 }

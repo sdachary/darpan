@@ -1,4 +1,4 @@
-import { ArrowRight, Zap, Target, Grid3X3, Palette, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, Zap, Target, Grid3X3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 

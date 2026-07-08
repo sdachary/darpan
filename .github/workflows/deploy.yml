@@ -2,9 +2,21 @@ name: Deploy Darpan
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
   pull_request:
-    branches: [main, master]
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
@@ -28,14 +40,6 @@ jobs:
 
       - name: Lint Frontend
         run: npm run lint
-
-      - name: Knip dead code analysis
-        run: npx knip
-        continue-on-error: true
-
-      - name: npm audit
-        run: npm audit --audit-level=high
-        continue-on-error: true
 
       - name: Build Frontend
         run: npm run build

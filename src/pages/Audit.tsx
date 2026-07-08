@@ -1,6 +1,5 @@
 import React from 'react';
 import { 
-  Search, 
   Upload, 
   BarChart3, 
   CheckCircle2, 
@@ -11,12 +10,9 @@ import {
   Video,
   Layout,
   Palette,
-  ExternalLink,
   Download,
   Link as LinkIcon,
-  Globe,
   Calendar,
-  MousePointer2,
   FileText,
   Camera,
   ThumbsUp,
@@ -27,7 +23,6 @@ import {
   Ghost
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useSearchParams } from 'react-router-dom';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -55,8 +50,6 @@ async function generatePDF(elementId: string, filename: string) {
   pdf.save(`${filename}.pdf`);
 }
 import { apiFetch } from '../lib/apiClient';
-
-const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
 const PLATFORMS = [
   { name: 'Instagram', icon: Camera, color: 'text-pink-600' },
