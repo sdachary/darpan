@@ -21,8 +21,10 @@ const platformIcons = {
   YouTube: Video,
 };
 
+interface Profile { id: number; platform: string; handle: string; followers?: number; engagement_rate?: number; last_analysis_id?: number }
+
 export default function Dashboard() {
-  const [profiles, setProfiles] = React.useState<any[]>([]);
+  const [profiles, setProfiles] = React.useState<Profile[]>([]);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -143,11 +145,11 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 gap-4 mt-4">
                     <div>
                       <p className="text-xs text-slate-500 font-medium uppercase">Followers</p>
-                      <p className="text-sm font-bold text-slate-900">{(profile.followers / 1000).toFixed(1)}k</p>
+                      <p className="text-sm font-bold text-slate-900">{((profile.followers ?? 0) / 1000).toFixed(1)}k</p>
                     </div>
                     <div>
                       <p className="text-xs text-slate-500 font-medium uppercase">Engagement</p>
-                      <p className="text-sm font-bold text-slate-900">{profile.engagement_rate}%</p>
+                      <p className="text-sm font-bold text-slate-900">{profile.engagement_rate ?? 0}%</p>
                     </div>
                   </div>
                   <Link 

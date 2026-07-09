@@ -36,7 +36,7 @@ interface AuditData {
   brandKit: { positioning: string; mission: string; vision: string; tone: string; colors: string[]; fonts: string[]; visualDirection: string; moodboard: string; hashtags: string[]; keywords: string[] };
 }
 
-async function analyzeProfile(platform: string, handle: string, stats: any): Promise<AuditData> {
+async function analyzeProfile(platform: string, handle: string, stats: Record<string, unknown>): Promise<AuditData> {
   return apiFetch('/api/v1/ai/analyze', { method: 'POST', body: JSON.stringify({ platform, handle, stats }) });
 }
 
@@ -85,7 +85,7 @@ export default function Audit() {
     avgComments: '',
     reelViews: '',
   });
-  const [auditResult, setAuditResult] = React.useState<any>(null);
+  const [auditResult, setAuditResult] = React.useState<AuditData>({} as AuditData);
 
   React.useEffect(() => {
     if (profileId) {
@@ -147,9 +147,9 @@ export default function Audit() {
       });
 
       setStep(2);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Analysis failed:', error);
-      setError(error.message || 'An unexpected error occurred during analysis.');
+      setError(error instanceof Error ? error.message : 'An unexpected error occurred during analysis.');
     } finally {
       setLoading(false);
     }
@@ -547,7 +547,7 @@ export default function Audit() {
                   30-Day Posting Calendar
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">
-                  {auditResult.strategy.calendar30Day.map((day: any) => (
+                  {auditResult.strategy.calendar30Day.map((day: { day: number; topic: string; type: string }) => (
                     <div key={day.day} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
                       <div className="flex justify-between items-center">
                         <span className="text-[10px] font-bold text-slate-400">DAY {day.day}</span>
@@ -570,7 +570,7 @@ export default function Audit() {
                     Reel Concepts
                   </h3>
                   <div className="space-y-4">
-                    {auditResult.strategy.reelConcepts.map((reel: any, i: number) => (
+                    {auditResult.strategy.reelConcepts.map((reel: { title: string; hook: string; visual: string }, i: number) => (
                       <div key={i} className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
                         <h4 className="text-sm font-bold text-slate-900">{reel.title}</h4>
                         <p className="text-xs text-indigo-600 font-bold">Hook: {reel.hook}</p>
@@ -606,11 +606,11 @@ export default function Audit() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {auditResult.gridPlans.map((plan: any, pi: number) => (
+                {auditResult.gridPlans.map((plan: { name: string; posts: { type: string; headline: string; visualTheme: string; colorStyle: string; layout: string }[] }, pi: number) => (
                   <div key={pi} className="space-y-4">
                     <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest text-center">{plan.name}</h3>
                     <div className="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-xl aspect-square">
-                      {plan.posts.map((post: any, i: number) => (
+                      {plan.posts.map((post: { type: string; headline: string; visualTheme: string; colorStyle: string; layout: string }, i: number) => (
                         <div 
                           key={i} 
                           className="relative group aspect-square bg-white rounded-sm overflow-hidden cursor-help"

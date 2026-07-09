@@ -3,8 +3,10 @@ import { Trash2, Download, Cookie, AlertTriangle, CheckCircle, XCircle, Loader2,
 import { motion } from 'motion/react';
 import { apiFetch } from '../lib/apiClient';
 
+interface ConsentRecord { feature: string; granted: boolean; granted_at?: string; revoked_at?: string }
+
 export default function Settings() {
-  const [consents, setConsents] = React.useState<any[]>([]);
+  const [consents, setConsents] = React.useState<ConsentRecord[]>([]);
   const [consentLoading, setConsentLoading] = React.useState(true);
   const [exporting, setExporting] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
@@ -18,8 +20,8 @@ export default function Settings() {
       apiFetch('/consent'),
       apiFetch('/account/delete/status'),
     ]).then(([consentData, statusData]) => {
-      setConsents(consentData as any[]);
-      setDeleteStatus(statusData as any);
+      setConsents(consentData as ConsentRecord[]);
+      setDeleteStatus(statusData as { active: boolean; requested_at?: string; scheduled_at?: string } | null);
       setConsentLoading(false);
     }).catch(() => setConsentLoading(false));
   }, []);
@@ -30,7 +32,7 @@ export default function Settings() {
       body: JSON.stringify({ feature, granted: !current }),
     }).then(() => {
       setConsents(prev =>
-        prev.map(c => (c.feature === feature ? { ...c, granted: !current, revoked_at: current ? new Date().toISOString() : null } : c))
+        prev.map(c => (c.feature === feature ? { ...c, granted: !current, revoked_at: current ? new Date().toISOString() : undefined } : c))
       );
     });
   }
@@ -59,12 +61,12 @@ export default function Settings() {
     setDeleting(true);
     setMessage(null);
     try {
-      const result = await apiFetch('/account/delete', { method: 'POST' }) as any;
+      const result = await apiFetch('/account/delete', { method: 'POST' }) as { message: string };
       setMessage({ type: 'success', text: result.message || 'Deletion request submitted.' });
       setDeleteStatus({ active: true, requested_at: new Date().toISOString(), scheduled_at: '' });
       setShowDeleteConfirm(false);
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err.message || 'Failed to submit deletion request.' });
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to submit deletion request.' });
     } finally {
       setDeleting(false);
     }
@@ -77,8 +79,8 @@ export default function Settings() {
       await apiFetch('/account/delete/cancel', { method: 'POST' });
       setMessage({ type: 'success', text: 'Deletion request cancelled. Your account is safe.' });
       setDeleteStatus({ active: false });
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err.message || 'Failed to cancel deletion.' });
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to cancel deletion.' });
     } finally {
       setCancelling(false);
     }
@@ -133,7 +135,7 @@ export default function Settings() {
                   <div>
                     <p className="text-sm font-medium text-slate-900 capitalize">{c.feature.replace(/-/g, ' ')}</p>
                     <p className="text-xs text-slate-500">
-                      {c.granted ? `Granted ${new Date(c.granted_at).toLocaleDateString()}` : `Revoked ${new Date(c.revoked_at).toLocaleDateString()}`}
+                      {c.granted ? `Granted ${c.granted_at ? new Date(c.granted_at).toLocaleDateString() : ''}` : `Revoked ${c.revoked_at ? new Date(c.revoked_at).toLocaleDateString() : ''}`}
                     </p>
                   </div>
                   <button

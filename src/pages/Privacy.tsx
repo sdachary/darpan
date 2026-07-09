@@ -1,6 +1,8 @@
 import { ArrowLeft, Shield, Database, Eye, Trash2, Mail, Cookie, FileText, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+interface ContentBlock { heading?: string; text?: string; items?: string[]; dpo?: boolean; table?: boolean; headers?: string[]; rows?: string[][] }
+
 const sections = [
   {
     icon: Database,
@@ -134,7 +136,7 @@ export default function Privacy() {
                 <section.icon size={24} className="text-indigo-600" />
                 {section.title}
               </h2>
-              {section.content.map((block: any, i: number) => (
+              {section.content.map((block: ContentBlock, i: number) => (
                 <div key={i}>
                   {block.heading && <h3 className="text-lg font-bold text-slate-900 mb-2 mt-4">{block.heading}</h3>}
                   {block.text && <p className="text-slate-600 leading-relaxed mb-3">{block.text}</p>}
@@ -153,13 +155,13 @@ export default function Privacy() {
                       <table className="w-full text-sm border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200">
-                            {block.headers.map((h: string) => (
+                             {(block.headers ?? []).map((h: string) => (
                               <th key={h} className="text-left py-3 px-4 font-bold text-slate-900">{h}</th>
                             ))}
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {block.rows.map((row: string[]) => (
+                           {(block.rows ?? []).map((row: string[]) => (
                             <tr key={row[0]} className="hover:bg-slate-50">
                               {row.map((cell: string) => (
                                 <td key={cell} className="py-3 px-4 text-slate-600">{cell}</td>

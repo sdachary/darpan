@@ -7,15 +7,16 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../lib/apiClient';
 
+interface AuditReport { id?: string; created_at?: string; profile: { id: number; handle: string; platform: string } }
+
 export default function Reports() {
-  const [reports, setReports] = React.useState<any[]>([]);
+  const [reports, setReports] = React.useState<AuditReport[]>([]);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    // In a real app, we'd fetch all audits for the user
     apiFetch('/api/v1/profiles')
       .then(async (profiles) => {
-        const audits = await Promise.all(profiles.map(async (p: any) => {
+        const audits = await Promise.all(profiles.map(async (p: { id: number; handle: string; platform: string }) => {
           const audit = await apiFetch(`/api/v1/audits/${p.id}`).catch(() => null);
           return audit ? { ...audit, profile: p } : { profile: p };
         }));
@@ -78,12 +79,12 @@ export default function Reports() {
                   </td>
                   <td className="px-6 py-4">
                     <span className="text-sm text-slate-500">
-                      {new Date(report.created_at).toLocaleDateString()}
+                      {report.created_at ? new Date(report.created_at).toLocaleDateString() : '-'}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right space-x-2">
                     <button 
-                      onClick={() => handleDownload(report.id, report.profile.handle)}
+                      onClick={() => handleDownload(report.id ?? '', report.profile.handle)}
                       className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
                       title="Download PDF"
                     >
