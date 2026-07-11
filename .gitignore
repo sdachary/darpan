@@ -9,3 +9,9 @@ coverage/
 !.env.example
 .wrangler/
 *.db
+
+# Python cache
+__pycache__/
+
+# AI tool cache
+.superpowers/
