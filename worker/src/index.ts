@@ -75,7 +75,7 @@ const rateLimitAuth = async (c: AppContext, next: Next) => {
 
 // Auth middleware (v1)
 const authMiddleware = async (c: AppContext, next: Next) => {
-  const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health',   '/api/v1/auth/google/url', '/api/v1/auth/google/callback', '/api/v1/privacy/dpo'];
+  const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health',   '/api/v1/auth/google/url', '/api/v1/auth/google/callback', '/api/v1/privacy/dpo', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password'];
   if (publicPaths.includes(c.req.path)) {
     await next();
     return;
@@ -244,6 +244,34 @@ v1.post('/auth/login', rateLimitAuth, async (c) => {
   const cookieOpts = `HttpOnly${c.env.ENVIRONMENT === 'production' ? '; Secure' : ''}; SameSite=Lax; Path=/; Max-Age=${7 * 86400}`;
   c.header('Set-Cookie', `darpan_token=${token}; ${cookieOpts}`);
   return c.json({ data: { token, user: { id: user.id, email: user.email } } });
+});
+
+v1.post('/auth/forgot-password', rateLimitAuth, async (c) => {
+  const body = await c.req.json();
+  const email = z.string().email().parse(body.email);
+
+  const user = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+  if (!user) return c.json({ error: { code: 'NOT_FOUND', message: 'No account found with that email' } }, 404);
+
+  const token = await generateResetToken(email, c.env);
+  const appUrl = (c.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const resetLink = `${appUrl}/reset-password?token=${token}`;
+
+  return c.json({ data: { message: 'Reset link generated', resetLink } });
+});
+
+v1.post('/auth/reset-password', async (c) => {
+  const body = await c.req.json();
+  const { token, password } = z.object({
+    token: z.string(),
+    password: z.string().min(12).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/).regex(/[!@#$%^&*]/),
+  }).parse(body);
+
+  const email = await verifyResetToken(token, c.env);
+  const hashed = await hashPassword(password);
+  await c.env.DB.prepare('UPDATE users SET password = ? WHERE email = ?').bind(hashed, email).run();
+
+  return c.json({ data: { message: 'Password updated successfully' } });
 });
 
 v1.post('/auth/register', rateLimitAuth, async (c) => {

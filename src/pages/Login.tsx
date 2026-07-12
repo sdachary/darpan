@@ -1,14 +1,39 @@
 import React from 'react';
-import { Target, Mail, Lock, Globe, ArrowRight, Loader2 } from 'lucide-react';
+import { Target, Mail, Lock, Globe, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { login, register, loginWithGoogle } from '../lib/auth';
+import { apiUrl } from '../config';
 
 export default function Login() {
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = React.useState(true);
   const [error, setError] = React.useState('');
   const [loading, setLoading] = React.useState(false);
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [isForgot, setIsForgot] = React.useState(false);
+  const [forgotEmail, setForgotEmail] = React.useState('');
+  const [forgotSent, setForgotSent] = React.useState(false);
+
+  const handleForgot = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await fetch(apiUrl('/api/v1/auth/forgot-password'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: forgotEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Failed to send reset link');
+      setForgotSent(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -68,12 +93,14 @@ export default function Login() {
             </div>
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
-                {isLogin ? 'Welcome Back' : 'Create Account'}
+                {isForgot ? 'Reset Password' : isLogin ? 'Welcome Back' : 'Create Account'}
               </h1>
               <p className="text-slate-500 text-sm mt-1">
-                {isLogin 
-                  ? 'Enter your details to access your dashboard' 
-                  : 'Start your 7-day free trial today'}
+                {isForgot
+                  ? 'Enter your email to receive a reset link'
+                  : isLogin 
+                    ? 'Enter your details to access your dashboard' 
+                    : 'Start your 7-day free trial today'}
               </p>
             </div>
           </div>
@@ -84,6 +111,27 @@ export default function Login() {
             </div>
           )}
 
+          {isForgot ? (
+            <form onSubmit={handleForgot} className="space-y-4">
+              {forgotSent ? (
+                <div className="p-4 bg-green-50 border border-green-100 text-green-600 text-sm rounded-xl font-medium">
+                  Reset link sent! Check your inbox. <button type="button" onClick={() => { setIsForgot(false); setForgotSent(false); }} className="font-bold underline ml-1">Back to login</button>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-sm font-bold text-slate-700">Email Address</label>
+                    <input type="email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} required placeholder="name@company.com" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium" />
+                  </div>
+                  <button type="submit" disabled={loading} className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all disabled:opacity-70">
+                    {loading ? 'Sending...' : 'Send Reset Link'}
+                  </button>
+                  <button type="button" onClick={() => { setIsForgot(false); setError(''); }} className="w-full text-sm text-slate-500 hover:text-slate-700 font-medium">Back to login</button>
+                </>
+              )}
+            </form>
+          ) : (
+          <>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-bold text-slate-700">Email Address</label>
@@ -103,7 +151,7 @@ export default function Login() {
               <div className="flex justify-between items-center">
                 <label className="text-sm font-bold text-slate-700">Password</label>
                 {isLogin && (
-                  <button type="button" className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+                  <button type="button" onClick={() => { setIsForgot(true); setError(''); }} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
                     Forgot?
                   </button>
                 )}
@@ -111,12 +159,15 @@ export default function Login() {
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input 
-                  type="password" 
+                  type={showPassword ? "text" : "password"}
                   name="password"
                   required
                   placeholder="••••••••"
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium"
+                  className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium"
                 />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
 
@@ -158,6 +209,7 @@ export default function Login() {
             Google Account
           </button>
 
+          {!isForgot && (
           <p className="text-center text-sm text-slate-500 mt-8">
             {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
             <button 
@@ -167,6 +219,8 @@ export default function Login() {
               {isLogin ? 'Sign up' : 'Sign in'}
             </button>
           </p>
+          )}
+          </>)}
         </div>
       </motion.div>
     </div>

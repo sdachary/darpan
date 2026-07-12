@@ -29,6 +29,25 @@ export async function verifyToken(token: string, env: TokenEnv): Promise<{ userI
   }
 }
 
+export async function generateResetToken(email: string, env: TokenEnv): Promise<string> {
+  const secret = getSecret(env);
+  return await new SignJWT({ email, type: 'reset' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setExpirationTime('15m')
+    .sign(secret);
+}
+
+export async function verifyResetToken(token: string, env: TokenEnv): Promise<string> {
+  const secret = getSecret(env);
+  try {
+    const verified = await jwtVerify(token, secret);
+    if (verified.payload.type !== 'reset') throw new Error('Invalid token type');
+    return verified.payload.email as string;
+  } catch {
+    throw new Error('Invalid or expired reset token');
+  }
+}
+
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
 }
