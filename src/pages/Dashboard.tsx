@@ -32,7 +32,8 @@ export default function Dashboard() {
       .then(data => {
         setProfiles(data);
         setLoading(false);
-      });
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   return (
@@ -44,7 +45,7 @@ export default function Dashboard() {
         </div>
         <Link 
           to="/audit"
-          className="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 hover:bg-indigo-700 transition-colors"
+          className="bg-amber-600 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 hover:bg-amber-700 transition-colors"
         >
           <Plus size={20} />
           Add Profile
@@ -58,7 +59,7 @@ export default function Dashboard() {
           className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200"
         >
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+            <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
               <Users size={24} />
             </div>
             <div>
@@ -119,7 +120,7 @@ export default function Dashboard() {
               <p className="text-slate-500 mt-1 max-w-xs">Add your first social media profile to start analyzing your brand.</p>
               <Link 
                 to="/audit"
-                className="mt-6 text-indigo-600 font-medium flex items-center gap-2 hover:gap-3 transition-all"
+                className="mt-6 text-amber-600 font-medium flex items-center gap-2 hover:gap-3 transition-all"
               >
                 Get Started <ArrowRight size={20} />
               </Link>
@@ -136,7 +137,7 @@ export default function Dashboard() {
                   className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow cursor-pointer group"
                 >
                   <div className="flex justify-between items-start mb-6">
-                    <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
+                    <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-amber-50 group-hover:text-amber-600 transition-colors">
                       <Icon size={24} />
                     </div>
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{profile.platform}</span>
@@ -154,7 +155,7 @@ export default function Dashboard() {
                   </div>
                   <Link 
                     to={`/audit?id=${profile.id}`}
-                    className="mt-6 w-full py-2 bg-slate-50 text-slate-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 group-hover:bg-indigo-600 group-hover:text-white transition-all"
+                    className="mt-6 w-full py-2 bg-slate-50 text-slate-600 rounded-lg text-sm font-bold flex items-center justify-center gap-2 group-hover:bg-amber-600 group-hover:text-white transition-all"
                   >
                     View Audit <ArrowRight size={16} />
                   </Link>

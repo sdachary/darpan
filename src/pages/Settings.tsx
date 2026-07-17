@@ -23,7 +23,7 @@ export default function Settings() {
       setConsents(consentData as ConsentRecord[]);
       setDeleteStatus(statusData as { active: boolean; requested_at?: string; scheduled_at?: string } | null);
       setConsentLoading(false);
-    }).catch(() => setConsentLoading(false));
+    }).catch((err) => { console.error('Failed to load consent/delete status:', err); setConsentLoading(false); });
   }, []);
 
   function toggleConsent(feature: string, current: boolean) {
