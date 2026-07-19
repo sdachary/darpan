@@ -5,7 +5,7 @@ export default function Security() {
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-3xl mx-auto px-6 py-12">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 transition-colors mb-8 font-medium">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-amber-600 transition-colors mb-8 font-medium">
           <ArrowLeft size={16} />
           Back to App
         </Link>
@@ -28,7 +28,7 @@ export default function Security() {
             </p>
             <p className="text-slate-600 leading-relaxed mb-4">
               <strong className="text-slate-900">Email:</strong>{' '}
-              <a href="mailto:dpo@darpan.app" className="text-indigo-600 hover:underline">dpo@darpan.app</a>
+              <a href="mailto:dpo@darpan.app" className="text-amber-600 hover:underline">dpo@darpan.app</a>
             </p>
             <p className="text-slate-600 leading-relaxed mb-4">
               <strong className="text-slate-900">Do not</strong> file a public GitHub issue or discuss the vulnerability in public forums.
@@ -43,7 +43,7 @@ export default function Security() {
                 'Any potential impact',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                  <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                   {item}
                 </li>
               ))}
@@ -57,7 +57,7 @@ export default function Security() {
                 ['30 days:', 'Fix deployed (or rationale for extended timeline)'],
               ].map(([label, detail]) => (
                 <li key={label} className="flex items-start gap-2">
-                  <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                  <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                   <span><strong className="text-slate-900">{label}</strong> {detail}</span>
                 </li>
               ))}
@@ -77,7 +77,7 @@ export default function Security() {
                 'No hardcoded secrets in client-side code',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                  <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                   {item}
                 </li>
               ))}

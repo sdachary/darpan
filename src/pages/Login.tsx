@@ -88,7 +88,7 @@ export default function Login() {
       >
         <div className="p-8 md:p-12">
           <div className="flex flex-col items-center text-center space-y-4 mb-8">
-            <div className="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+            <div className="w-16 h-16 bg-amber-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-amber-200">
               <Target size={32} />
             </div>
             <div>
@@ -121,9 +121,9 @@ export default function Login() {
                 <>
                   <div className="space-y-2">
                     <label className="text-sm font-bold text-slate-700">Email Address</label>
-                    <input type="email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} required placeholder="name@company.com" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium" />
+                    <input type="email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} required placeholder="name@company.com" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium" />
                   </div>
-                  <button type="submit" disabled={loading} className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all disabled:opacity-70">
+                  <button type="submit" disabled={loading} className="w-full py-4 bg-amber-600 text-white rounded-xl font-bold hover:bg-amber-700 shadow-lg shadow-amber-100 transition-all disabled:opacity-70">
                     {loading ? 'Sending...' : 'Send Reset Link'}
                   </button>
                   <button type="button" onClick={() => { setIsForgot(false); setError(''); }} className="w-full text-sm text-slate-500 hover:text-slate-700 font-medium">Back to login</button>
@@ -142,7 +142,7 @@ export default function Login() {
                   name="email"
                   required
                   placeholder="name@company.com"
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium"
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium"
                 />
               </div>
             </div>
@@ -151,7 +151,7 @@ export default function Login() {
               <div className="flex justify-between items-center">
                 <label className="text-sm font-bold text-slate-700">Password</label>
                 {isLogin && (
-                  <button type="button" onClick={() => { setIsForgot(true); setError(''); }} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+                  <button type="button" onClick={() => { setIsForgot(true); setError(''); }} className="text-xs font-bold text-amber-600 hover:text-amber-700">
                     Forgot?
                   </button>
                 )}
@@ -163,7 +163,7 @@ export default function Login() {
                   name="password"
                   required
                   placeholder="••••••••"
-                  className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium"
+                  className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium"
                 />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -174,7 +174,7 @@ export default function Login() {
             <button 
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-4 bg-amber-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-amber-700 shadow-lg shadow-amber-100 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
@@ -214,7 +214,7 @@ export default function Login() {
             {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
             <button 
               onClick={() => setIsLogin(!isLogin)}
-              className="font-bold text-indigo-600 hover:text-indigo-700"
+              className="font-bold text-amber-600 hover:text-amber-700"
             >
               {isLogin ? 'Sign up' : 'Sign in'}
             </button>

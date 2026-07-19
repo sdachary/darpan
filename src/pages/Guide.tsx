@@ -32,7 +32,7 @@ export default function Guide() {
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-3xl mx-auto px-6 py-12">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 transition-colors mb-8 font-medium">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-amber-600 transition-colors mb-8 font-medium">
           <ArrowLeft size={16} />
           Back to App
         </Link>
@@ -69,23 +69,23 @@ export default function Guide() {
 
             <h3 className="text-lg font-bold text-slate-900 mb-2">AI Content Generation</h3>
             <ul className="space-y-2 text-slate-600 mb-6">
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Post Generation</strong> — Describe what you want to post and AI creates 3-5 variants</li>
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Brand Kit</strong> — Store your brand voice, tone, colors, and key phrases — AI uses these to stay on-brand</li>
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Strategy Engine</strong> — Get content recommendations based on your audience and goals</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Post Generation</strong> — Describe what you want to post and AI creates 3-5 variants</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Brand Kit</strong> — Store your brand voice, tone, colors, and key phrases — AI uses these to stay on-brand</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Strategy Engine</strong> — Get content recommendations based on your audience and goals</li>
             </ul>
 
             <h3 className="text-lg font-bold text-slate-900 mb-2">Content Planning</h3>
             <ul className="space-y-2 text-slate-600 mb-6">
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Grid Planner</strong> — Visual calendar of your posts — drag & drop to rearrange</li>
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Scheduling</strong> — Set date and time for each post; auto-publishes when the time comes</li>
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Bulk Import</strong> — Upload a CSV of post ideas and AI expands them into full posts</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Grid Planner</strong> — Visual calendar of your posts — drag & drop to rearrange</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Scheduling</strong> — Set date and time for each post; auto-publishes when the time comes</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Bulk Import</strong> — Upload a CSV of post ideas and AI expands them into full posts</li>
             </ul>
 
             <h3 className="text-lg font-bold text-slate-900 mb-2">Analytics</h3>
             <ul className="space-y-2 text-slate-600">
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Engagement Metrics</strong> — Track likes, comments, shares, and reach per post</li>
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Reports</strong> — Weekly/monthly PDF summaries of account performance</li>
-              <li className="flex items-start gap-2"><span className="text-indigo-600 mt-1.5 shrink-0">•</span><strong>Best Time Analysis</strong> — AI suggests optimal posting times based on your historical data</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Engagement Metrics</strong> — Track likes, comments, shares, and reach per post</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Reports</strong> — Weekly/monthly PDF summaries of account performance</li>
+              <li className="flex items-start gap-2"><span className="text-amber-600 mt-1.5 shrink-0">•</span><strong>Best Time Analysis</strong> — AI suggests optimal posting times based on your historical data</li>
             </ul>
           </section>
 
@@ -162,15 +162,15 @@ export default function Guide() {
             <h2 className="text-2xl font-bold text-slate-900 mb-4">Support</h2>
             <ul className="space-y-2 text-slate-600">
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
-                <strong>Email:</strong> <a href="mailto:sdachary@gmail.com" className="text-indigo-600 hover:underline">sdachary@gmail.com</a>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
+                <strong>Email:</strong> <a href="mailto:sdachary@gmail.com" className="text-amber-600 hover:underline">sdachary@gmail.com</a>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 <strong>Response time:</strong> Within 24 hours on business days
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 <strong>Bug reports:</strong> Include your account email, browser version, and steps to reproduce
               </li>
             </ul>

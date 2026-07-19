@@ -20,10 +20,10 @@ export default function ResetPassword() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-[2rem] shadow-xl border border-slate-200 p-8 text-center">
-          <Target size={48} className="mx-auto text-indigo-600 mb-4" />
+          <Target size={48} className="mx-auto text-amber-600 mb-4" />
           <h1 className="text-xl font-bold text-slate-900 mb-2">Invalid Reset Link</h1>
           <p className="text-slate-500 text-sm mb-6">This link is missing the reset token. Please request a new one.</p>
-          <button onClick={() => navigate('/login')} className="text-indigo-600 font-bold hover:underline">Back to Login</button>
+          <button onClick={() => navigate('/login')} className="text-amber-600 font-bold hover:underline">Back to Login</button>
         </div>
       </div>
     );
@@ -63,7 +63,7 @@ export default function ResetPassword() {
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="max-w-md w-full bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
         <div className="p-8 md:p-12">
           <div className="flex flex-col items-center text-center space-y-4 mb-8">
-            <div className="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+            <div className="w-16 h-16 bg-amber-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-amber-200">
               <Lock size={32} />
             </div>
             <div>
@@ -89,7 +89,7 @@ export default function ResetPassword() {
                 <label className="text-sm font-bold text-slate-700">New Password</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium" />
+                  <input type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium" />
                   <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -99,20 +99,20 @@ export default function ResetPassword() {
                 <label className="text-sm font-bold text-slate-700">Confirm Password</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input type={showConfirm ? 'text' : 'password'} value={confirm} onChange={e => setConfirm(e.target.value)} required placeholder="••••••••" className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium" />
+                  <input type={showConfirm ? 'text' : 'password'} value={confirm} onChange={e => setConfirm(e.target.value)} required placeholder="••••••••" className="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium" />
                   <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
-              <button type="submit" disabled={loading} className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all disabled:opacity-70">
+              <button type="submit" disabled={loading} className="w-full py-4 bg-amber-600 text-white rounded-xl font-bold hover:bg-amber-700 shadow-lg shadow-amber-100 transition-all disabled:opacity-70">
                 {loading ? <Loader2 className="animate-spin mx-auto" size={20} /> : 'Update Password'}
               </button>
             </form>
           )}
 
           <p className="text-center text-sm text-slate-500 mt-8">
-            <button onClick={() => navigate('/login')} className="font-bold text-indigo-600 hover:text-indigo-700">Back to Login</button>
+            <button onClick={() => navigate('/login')} className="font-bold text-amber-600 hover:text-amber-700">Back to Login</button>
           </p>
         </div>
       </motion.div>

@@ -7,13 +7,13 @@ export default function Landing() {
     <div className="min-h-screen bg-white">
       {/* Nav */}
       <nav className="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
-        <div className="flex items-center gap-2 text-indigo-600 font-bold text-xl">
+        <div className="flex items-center gap-2 text-amber-600 font-bold text-xl">
           <Target size={28} />
           Social Media Manager AI
         </div>
         <div className="flex items-center gap-8">
-          <Link to="/pricing" className="text-slate-600 font-medium hover:text-indigo-600 transition-colors">Pricing</Link>
-          <Link to="/login" className="bg-indigo-600 text-white px-6 py-2 rounded-full font-bold hover:bg-indigo-700 transition-colors">
+          <Link to="/pricing" className="text-slate-600 font-medium hover:text-amber-600 transition-colors">Pricing</Link>
+          <Link to="/login" className="bg-amber-600 text-white px-6 py-2 rounded-full font-bold hover:bg-amber-700 transition-colors">
             Get Started
           </Link>
         </div>
@@ -24,10 +24,10 @@ export default function Landing() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-full text-sm font-bold"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-600 rounded-full text-sm font-bold"
         >
           <Zap size={16} />
-          The Future of Social Strategy is AI
+          Profile Audit & Strategy
         </motion.div>
         <motion.h1 
           initial={{ opacity: 0, y: 20 }}
@@ -35,7 +35,7 @@ export default function Landing() {
           transition={{ delay: 0.1 }}
           className="text-6xl md:text-7xl font-bold text-slate-900 tracking-tight max-w-4xl mx-auto"
         >
-          Your AI-Powered <span className="text-indigo-600">Social Media</span> Manager
+          <span className="text-amber-600">Social Media</span> Manager
         </motion.h1>
         <motion.p 
           initial={{ opacity: 0, y: 20 }}
@@ -51,7 +51,7 @@ export default function Landing() {
           transition={{ delay: 0.3 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
         >
-          <Link to="/login" className="w-full sm:w-auto bg-indigo-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-indigo-700 shadow-xl shadow-indigo-200 transition-all">
+          <Link to="/login" className="w-full sm:w-auto bg-amber-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-amber-700 shadow-xl shadow-amber-200 transition-all">
             Start Free Audit
           </Link>
           <Link to="/pricing" className="w-full sm:w-auto bg-white text-slate-900 border border-slate-200 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-slate-50 transition-all">
@@ -65,7 +65,7 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             <div className="space-y-4">
-              <div className="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-amber-600 text-white rounded-2xl flex items-center justify-center">
                 <Zap size={24} />
               </div>
               <h3 className="text-xl font-bold text-slate-900">AI Profile Audit</h3>
@@ -92,7 +92,7 @@ export default function Landing() {
       {/* Social Proof */}
       <section className="py-24 border-t border-slate-100">
         <div className="max-w-7xl mx-auto px-6 text-center space-y-12">
-          <h2 className="text-3xl font-bold text-slate-900">Trusted by 500+ Digital Marketers</h2>
+          <h2 className="text-3xl font-bold text-slate-900">Used by digital teams</h2>
           <div className="flex flex-wrap justify-center gap-12 opacity-50 grayscale">
             <div className="font-bold text-2xl">INSTAFLOW</div>
             <div className="font-bold text-2xl">MARKETLY</div>
@@ -104,17 +104,17 @@ export default function Landing() {
 
       {/* CTA */}
       <section className="max-w-7xl mx-auto px-6 py-24">
-        <div className="bg-indigo-600 rounded-[3rem] p-12 md:p-24 text-center text-white space-y-8 relative overflow-hidden">
+        <div className="bg-amber-600 rounded-[3rem] p-12 md:p-24 text-center text-white space-y-8 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
             <div className="absolute top-10 left-10 w-64 h-64 bg-white rounded-full blur-3xl" />
-            <div className="absolute bottom-10 right-10 w-96 h-96 bg-indigo-400 rounded-full blur-3xl" />
+            <div className="absolute bottom-10 right-10 w-96 h-96 bg-amber-400 rounded-full blur-3xl" />
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold relative z-10">Stop Guessing. Start Growing.</h2>
-          <p className="text-xl text-indigo-100 max-w-2xl mx-auto relative z-10">
-            Join hundreds of brands using Social Media Manager AI to scale their social presence with data-driven intelligence.
+          <h2 className="text-4xl md:text-5xl font-bold relative z-10">Audit. Plan. Publish.</h2>
+          <p className="text-xl text-amber-100 max-w-2xl mx-auto relative z-10">
+            Run a full profile audit, get a 30-day content strategy, and plan your grid — all in one place.
           </p>
           <div className="relative z-10 pt-4">
-            <Link to="/login" className="inline-flex items-center gap-2 bg-white text-indigo-600 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-indigo-50 transition-all">
+            <Link to="/login" className="inline-flex items-center gap-2 bg-white text-amber-600 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-amber-50 transition-all">
               Get Started Now <ArrowRight size={24} />
             </Link>
           </div>
@@ -128,9 +128,9 @@ export default function Landing() {
           Social Media Manager AI
         </div>
         <div className="flex gap-8 text-slate-500 text-sm font-medium">
-          <Link to="/privacy" className="hover:text-indigo-600">Privacy Policy</Link>
-          <Link to="/terms" className="hover:text-indigo-600">Terms of Service</Link>
-          <Link to="/dpo" className="hover:text-indigo-600">Contact</Link>
+          <Link to="/privacy" className="hover:text-amber-600">Privacy Policy</Link>
+          <Link to="/terms" className="hover:text-amber-600">Terms of Service</Link>
+          <Link to="/dpo" className="hover:text-amber-600">Contact</Link>
         </div>
         <div className="text-slate-400 text-sm">
           © 2026 Social Media Manager AI. All rights reserved.

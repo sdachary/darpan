@@ -50,3 +50,15 @@ CREATE TABLE IF NOT EXISTS deletion_requests (
   status TEXT DEFAULT 'pending',
   FOREIGN KEY(user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS scheduled_scans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  profile_id INTEGER NOT NULL,
+  frequency TEXT NOT NULL CHECK(frequency IN ('daily', 'weekly', 'monthly')),
+  next_run_at DATETIME NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(user_id) REFERENCES users(id),
+  FOREIGN KEY(profile_id) REFERENCES profiles(id)
+);

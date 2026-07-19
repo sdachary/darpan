@@ -1,33 +1,13 @@
 import React from 'react';
-import { 
-  Upload, 
-  BarChart3, 
-  CheckCircle2, 
-  AlertCircle,
-  Zap,
-  ArrowRight,
-  Loader2,
-  Video,
-  Layout,
-  Palette,
-  Download,
-  Link as LinkIcon,
-  Calendar,
-  FileText,
-  Camera,
-  ThumbsUp,
-  Briefcase,
-  Video as YoutubeIcon,
-  AtSign,
-  MessageCircle,
-  Ghost
-} from 'lucide-react';
+import { Upload, AlertCircle, Zap, Loader2, Download, Link as LinkIcon, FileText, Camera, ThumbsUp, Briefcase, Video as YoutubeIcon, AtSign, MessageCircle, Ghost } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { apiFetch } from '../lib/apiClient';
+import ReportContent from '../components/ReportContent';
 
-interface AuditData {
+export interface AuditData {
   audit: { positioning: string; contentPillars: string[]; postingFrequency: string; engagementAnalysis: string; bestFormat: string; captionStyle: string; ctaQuality: string; hashtagStrategy: string; visualConsistency: string; strengths: string[]; weaknesses: string[]; opportunities: string[] };
   bioOptimizations: { professional: string; authority: string; conversion: string };
   strategy: { contentIdeas: string[]; reelConcepts: { title: string; hook: string; visual: string }[]; carouselFrameworks: string[]; hookTemplates: string[]; ctaSuggestions: string[]; calendar30Day: { day: number; topic: string; type: string }[] };
@@ -49,7 +29,6 @@ async function generatePDF(elementId: string, filename: string) {
   pdf.addImage(imgData, 'PNG', 0, 0, canvas.width / 2, canvas.height / 2);
   pdf.save(`${filename}.pdf`);
 }
-import { apiFetch } from '../lib/apiClient';
 
 const PLATFORMS = [
   { name: 'Instagram', icon: Camera, color: 'text-pink-600' },
@@ -174,7 +153,7 @@ export default function Audit() {
           <button 
             onClick={handleExport}
             disabled={exporting}
-            className="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-lg shadow-indigo-100"
+            className="bg-amber-600 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-amber-700 disabled:opacity-50 transition-all shadow-lg shadow-amber-100"
           >
             {exporting ? <Loader2 className="animate-spin" size={20} /> : <Download size={20} />}
             {exporting ? 'Exporting...' : 'Export PDF'}
@@ -203,7 +182,7 @@ export default function Audit() {
                       onClick={() => setFormData({ ...formData, platform: p.name })}
                       className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${
                         formData.platform === p.name 
-                          ? 'border-indigo-600 bg-indigo-50/50' 
+                          ? 'border-amber-600 bg-amber-50/50' 
                           : 'border-slate-100 hover:border-slate-200'
                       }`}
                     >
@@ -223,7 +202,7 @@ export default function Audit() {
                     type="url"
                     required
                     placeholder={`https://www.${formData.platform.toLowerCase()}.com/username`}
-                    className="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                    className="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                     value={formData.profileUrl}
                     onChange={(e) => setFormData({...formData, profileUrl: e.target.value})}
                   />
@@ -239,7 +218,7 @@ export default function Audit() {
                     onClick={() => setFormData({ ...formData, dataMethod: 'oauth' })}
                     className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${
                       formData.dataMethod === 'oauth' 
-                        ? 'border-indigo-600 bg-indigo-50/50' 
+                        ? 'border-amber-600 bg-amber-50/50' 
                         : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
@@ -254,11 +233,11 @@ export default function Audit() {
                     onClick={() => setFormData({ ...formData, dataMethod: 'csv' })}
                     className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${
                       formData.dataMethod === 'csv' 
-                        ? 'border-indigo-600 bg-indigo-50/50' 
+                        ? 'border-amber-600 bg-amber-50/50' 
                         : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
-                    <Upload className="text-indigo-600" size={20} />
+                    <Upload className="text-amber-600" size={20} />
                     <div className="text-left">
                       <p className="text-sm font-bold text-slate-900">Upload CSV</p>
                       <p className="text-[10px] text-slate-500">Insights Export</p>
@@ -269,7 +248,7 @@ export default function Audit() {
                     onClick={() => setFormData({ ...formData, dataMethod: 'manual' })}
                     className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${
                       formData.dataMethod === 'manual' 
-                        ? 'border-indigo-600 bg-indigo-50/50' 
+                        ? 'border-amber-600 bg-amber-50/50' 
                         : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
@@ -297,7 +276,7 @@ export default function Audit() {
                         type="text"
                         required
                         placeholder="username"
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                         value={formData.handle}
                         onChange={(e) => setFormData({...formData, handle: e.target.value})}
                       />
@@ -308,7 +287,7 @@ export default function Audit() {
                         type="number"
                         required
                         placeholder="e.g. 12500"
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                         value={formData.followers}
                         onChange={(e) => setFormData({...formData, followers: e.target.value})}
                       />
@@ -316,7 +295,7 @@ export default function Audit() {
                     <div className="md:col-span-2 space-y-2">
                       <label className="text-sm font-bold text-slate-700">Current Bio</label>
                       <textarea 
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all h-24 resize-none"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all h-24 resize-none"
                         value={formData.bio}
                         onChange={(e) => setFormData({...formData, bio: e.target.value})}
                       />
@@ -325,7 +304,7 @@ export default function Audit() {
                       <label className="text-sm font-bold text-slate-700">Avg. Likes</label>
                       <input 
                         type="number"
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                         value={formData.avgLikes}
                         onChange={(e) => setFormData({...formData, avgLikes: e.target.value})}
                       />
@@ -334,7 +313,7 @@ export default function Audit() {
                       <label className="text-sm font-bold text-slate-700">Avg. Comments</label>
                       <input 
                         type="number"
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                         value={formData.avgComments}
                         onChange={(e) => setFormData({...formData, avgComments: e.target.value})}
                       />
@@ -398,7 +377,7 @@ export default function Audit() {
                 <button 
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-lg shadow-indigo-100"
+                  className="w-full py-4 bg-amber-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-amber-700 disabled:opacity-50 transition-all shadow-lg shadow-amber-100"
                 >
                   {loading ? (
                     <>
@@ -416,311 +395,21 @@ export default function Audit() {
             </form>
           </motion.div>
         ) : (
-          <motion.div 
+          <motion.div
             key="results"
             id="audit-report"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="space-y-12"
           >
-            {/* Tabs Navigation */}
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide sticky top-0 bg-slate-50 z-10 py-4">
               {['Audit', 'Strategy', 'Grid', 'Brand Kit'].map((tab) => (
-                <button
-                  key={tab}
-                  className="px-6 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap shadow-sm"
-                  onClick={() => {
-                    const el = document.getElementById(tab.toLowerCase().replace(' ', '-'));
-                    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                >
-                  {tab}
-                </button>
+                <button key={tab} className="px-6 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap shadow-sm"
+                  onClick={() => document.getElementById(tab.toLowerCase().replace(' ', '-'))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                >{tab}</button>
               ))}
             </div>
-
-            {/* SECTION 1: AUDIT */}
-            <section id="audit" className="space-y-8">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-indigo-100 rounded-lg text-indigo-600">
-                  <BarChart3 size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">Profile Audit</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2 bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Positioning Analysis</h3>
-                    <p className="text-slate-700 leading-relaxed">{auditResult.audit.positioning}</p>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Content Pillars</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {auditResult.audit.contentPillars.map((p: string, i: number) => (
-                          <span key={i} className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-xs font-bold">{p}</span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Best Format</h3>
-                      <p className="text-slate-900 font-bold">{auditResult.audit.bestFormat}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-                  <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Bio Optimization</h3>
-                  <div className="space-y-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-indigo-600 uppercase">Professional</span>
-                      <p className="text-xs text-slate-700 italic p-3 bg-slate-50 rounded-xl border border-slate-100">"{auditResult.bioOptimizations.professional}"</p>
-                    </div>
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-amber-600 uppercase">Authority</span>
-                      <p className="text-xs text-slate-700 italic p-3 bg-slate-50 rounded-xl border border-slate-100">"{auditResult.bioOptimizations.authority}"</p>
-                    </div>
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-emerald-600 uppercase">Conversion</span>
-                      <p className="text-xs text-slate-700 italic p-3 bg-slate-50 rounded-xl border border-slate-100">"{auditResult.bioOptimizations.conversion}"</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 space-y-3">
-                  <h3 className="text-sm font-bold text-emerald-700 flex items-center gap-2">
-                    <CheckCircle2 size={18} /> Strengths
-                  </h3>
-                  <ul className="space-y-2">
-                    {auditResult.audit.strengths.map((s: string, i: number) => (
-                      <li key={i} className="text-xs text-emerald-800 flex items-start gap-2">
-                        <div className="w-1 h-1 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="bg-rose-50 p-6 rounded-2xl border border-rose-100 space-y-3">
-                  <h3 className="text-sm font-bold text-rose-700 flex items-center gap-2">
-                    <AlertCircle size={18} /> Weaknesses
-                  </h3>
-                  <ul className="space-y-2">
-                    {auditResult.audit.weaknesses.map((w: string, i: number) => (
-                      <li key={i} className="text-xs text-rose-800 flex items-start gap-2">
-                        <div className="w-1 h-1 rounded-full bg-rose-500 mt-1.5 shrink-0" />
-                        {w}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="bg-indigo-50 p-6 rounded-2xl border border-indigo-100 space-y-3">
-                  <h3 className="text-sm font-bold text-indigo-700 flex items-center gap-2">
-                    <Zap size={18} /> Opportunities
-                  </h3>
-                  <ul className="space-y-2">
-                    {auditResult.audit.opportunities.map((o: string, i: number) => (
-                      <li key={i} className="text-xs text-indigo-800 flex items-start gap-2">
-                        <div className="w-1 h-1 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
-                        {o}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 2: STRATEGY */}
-            <section id="strategy" className="space-y-8">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-amber-100 rounded-lg text-amber-600">
-                  <Zap size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">Content Strategy</h2>
-              </div>
-
-              <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-                <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                  <Calendar className="text-indigo-600" size={20} />
-                  30-Day Posting Calendar
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">
-                  {auditResult.strategy.calendar30Day.map((day: { day: number; topic: string; type: string }) => (
-                    <div key={day.day} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-slate-400">DAY {day.day}</span>
-                        <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase ${
-                          day.type.toLowerCase().includes('reel') ? 'bg-pink-100 text-pink-600' :
-                          day.type.toLowerCase().includes('carousel') ? 'bg-blue-100 text-blue-600' :
-                          'bg-slate-200 text-slate-600'
-                        }`}>{day.type}</span>
-                      </div>
-                      <p className="text-[10px] font-medium text-slate-700 line-clamp-3">{day.topic}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-                  <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Video className="text-pink-600" size={20} />
-                    Reel Concepts
-                  </h3>
-                  <div className="space-y-4">
-                    {auditResult.strategy.reelConcepts.map((reel: { title: string; hook: string; visual: string }, i: number) => (
-                      <div key={i} className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                        <h4 className="text-sm font-bold text-slate-900">{reel.title}</h4>
-                        <p className="text-xs text-indigo-600 font-bold">Hook: {reel.hook}</p>
-                        <p className="text-[10px] text-slate-500">{reel.visual}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-                  <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Layout className="text-blue-600" size={20} />
-                    Carousel Frameworks
-                  </h3>
-                  <div className="space-y-3">
-                    {auditResult.strategy.carouselFrameworks.map((cf: string, i: number) => (
-                      <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-700 flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-400">{i+1}</div>
-                        {cf}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* SECTION 3: GRID PLAN */}
-            <section id="grid" className="space-y-8">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-pink-100 rounded-lg text-pink-600">
-                  <Layout size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">Instagram Grid Visual Plan</h2>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {auditResult.gridPlans.map((plan: { name: string; posts: { type: string; headline: string; visualTheme: string; colorStyle: string; layout: string }[] }, pi: number) => (
-                  <div key={pi} className="space-y-4">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest text-center">{plan.name}</h3>
-                    <div className="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-xl aspect-square">
-                      {plan.posts.map((post: { type: string; headline: string; visualTheme: string; colorStyle: string; layout: string }, i: number) => (
-                        <div 
-                          key={i} 
-                          className="relative group aspect-square bg-white rounded-sm overflow-hidden cursor-help"
-                          style={{ backgroundColor: post.colorStyle }}
-                        >
-                          <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center">
-                            <span className="text-[8px] font-bold uppercase opacity-30 mb-1">{post.type}</span>
-                            <p className="text-[9px] font-bold leading-tight">{post.headline}</p>
-                          </div>
-                          <div className="absolute inset-0 bg-slate-900/90 opacity-0 group-hover:opacity-100 transition-all p-3 flex flex-col justify-center text-white">
-                            <p className="text-[8px] font-bold text-indigo-400 mb-1">{post.visualTheme}</p>
-                            <p className="text-[8px] leading-tight">{post.layout}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* SECTION 4: BRAND KIT */}
-            <section id="brand-kit" className="space-y-8">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-emerald-100 rounded-lg text-emerald-600">
-                  <Palette size={24} />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900">Brand Kit Generator</h2>
-              </div>
-
-              <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-12">
-                <div className="space-y-8">
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Brand Positioning</h3>
-                    <p className="text-slate-700 text-sm leading-relaxed">{auditResult.brandKit.positioning}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Mission</h3>
-                      <p className="text-xs text-slate-600">{auditResult.brandKit.mission}</p>
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Vision</h3>
-                      <p className="text-xs text-slate-600">{auditResult.brandKit.vision}</p>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Tone of Voice</h3>
-                    <p className="text-sm font-bold text-slate-900">{auditResult.brandKit.tone}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-8">
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Color Palette</h3>
-                    <div className="flex gap-4">
-                      {auditResult.brandKit.colors.map((color: string, i: number) => (
-                        <div key={i} className="space-y-2">
-                          <div className="w-16 h-16 rounded-2xl shadow-inner border border-black/5" style={{ backgroundColor: color }} />
-                          <p className="text-[10px] font-bold text-slate-400 text-center uppercase tracking-tighter">{color}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Typography</h3>
-                    <div className="space-y-2">
-                      {auditResult.brandKit.fonts.map((font: string, i: number) => (
-                        <div key={i} className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                          <p className="text-lg font-bold text-slate-900" style={{ fontFamily: font }}>{font}</p>
-                          <p className="text-[10px] text-slate-400">The quick brown fox jumps over the lazy dog</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Visual Direction</h3>
-                    <p className="text-xs text-slate-600 italic leading-relaxed">"{auditResult.brandKit.visualDirection}"</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                  <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Hashtag Bank</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {auditResult.brandKit.hashtags.map((tag: string, i: number) => (
-                      <span key={i} className="text-xs text-indigo-600 font-medium">#{tag.replace('#', '')}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                  <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Brand Keywords</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {auditResult.brandKit.keywords.map((word: string, i: number) => (
-                      <span key={i} className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold uppercase tracking-wider">{word}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <div className="flex justify-center pt-12">
-              <button 
-                onClick={() => setStep(1)}
-                className="px-8 py-3 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm"
-              >
-                <ArrowRight className="rotate-180" size={20} /> Start New Analysis
-              </button>
-            </div>
+            <ReportContent data={auditResult} />
           </motion.div>
         )}
       </AnimatePresence>

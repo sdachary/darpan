@@ -67,10 +67,10 @@ export default function Pricing() {
         {plans.map((plan) => (
           <div 
             key={plan.name}
-            className={`relative bg-white p-8 rounded-3xl border transition-all duration-300 ${plan.popular ? 'border-indigo-600 shadow-xl scale-105 z-10' : 'border-slate-200 shadow-sm hover:shadow-md'}`}
+            className={`relative bg-white p-8 rounded-3xl border transition-all duration-300 ${plan.popular ? 'border-amber-600 shadow-xl scale-105 z-10' : 'border-slate-200 shadow-sm hover:shadow-md'}`}
           >
             {plan.popular && (
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-amber-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
                 Most Popular
               </div>
             )}
@@ -87,7 +87,7 @@ export default function Pricing() {
             <ul className="space-y-4 mb-8">
               {plan.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3 text-sm text-slate-600">
-                  <div className="mt-0.5 w-5 h-5 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center shrink-0">
+                  <div className="mt-0.5 w-5 h-5 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center shrink-0">
                     <Check size={12} strokeWidth={3} />
                   </div>
                   {feature}
@@ -97,7 +97,7 @@ export default function Pricing() {
 
             <button 
               onClick={() => handleUpgrade(plan.name)}
-              className={`w-full py-4 rounded-xl font-bold transition-all ${plan.current ? 'bg-slate-100 text-slate-400 cursor-default' : plan.popular ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+              className={`w-full py-4 rounded-xl font-bold transition-all ${plan.current ? 'bg-slate-100 text-slate-400 cursor-default' : plan.popular ? 'bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-200' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
             >
               {plan.buttonText}
             </button>
@@ -105,9 +105,9 @@ export default function Pricing() {
         ))}
       </div>
 
-      <div className="bg-indigo-50 p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-8 max-w-4xl mx-auto">
+      <div className="bg-amber-50 p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-8 max-w-4xl mx-auto">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center">
+          <div className="w-12 h-12 bg-amber-600 text-white rounded-2xl flex items-center justify-center">
             <Shield size={24} />
           </div>
           <div>
@@ -124,7 +124,7 @@ export default function Pricing() {
               className="w-10 h-10 rounded-full border-2 border-white"
             />
           ))}
-          <div className="w-10 h-10 rounded-full bg-indigo-200 border-2 border-white flex items-center justify-center text-[10px] font-bold text-indigo-700">
+          <div className="w-10 h-10 rounded-full bg-amber-200 border-2 border-white flex items-center justify-center text-[10px] font-bold text-amber-700">
             +500
           </div>
         </div>

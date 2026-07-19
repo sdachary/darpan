@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin/
+Disallow: /dashboard
+Disallow: /audit
+Disallow: /settings
+Disallow: /reports
 
 Sitemap: https://darpan.pages.dev/sitemap.xml

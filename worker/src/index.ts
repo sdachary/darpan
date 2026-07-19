@@ -135,7 +135,12 @@ v1.get('/openapi.json', (c) => {
       '/audits/{profileId}': { get: { summary: 'Get latest audit', parameters: [{name: 'profileId', in: 'path', required: true}], responses: { '200': { description: 'Success' } } } },
       '/audits': { post: { summary: 'Create audit', responses: { '201': { description: 'Created' } } } },
       '/ai/analyze': { post: { summary: 'AI Analysis', responses: { '200': { description: 'Success' } } } },
-      '/create-checkout-session': { post: { summary: 'Stripe Checkout', responses: { '200': { description: 'Success' } } } }
+      '/create-checkout-session': { post: { summary: 'Stripe Checkout', responses: { '200': { description: 'Success' } } } },
+      '/scheduled-scans': {
+        get: { summary: 'List scheduled scans', responses: { '200': { description: 'Success' } } },
+        post: { summary: 'Create scheduled scan', responses: { '201': { description: 'Created' } } }
+      },
+      '/scheduled-scans/{id}': { delete: { summary: 'Delete scheduled scan', responses: { '200': { description: 'Success' } } } }
     }
   });
 });
@@ -621,31 +626,105 @@ v1.post('/create-checkout-session', async (c) => {
   return c.json({ data: { url: session.url } });
 });
 
-// Scheduled CRON handler — processes deletion requests past 30-day cooling period
-async function scheduled(event: ScheduledEvent, env: Env, _ctx: ExecutionContext) {
-  const { results } = await env.DB.prepare(
+// Scheduled Scans CRUD
+const scanSchema = z.object({
+  profileId: z.coerce.number(),
+  frequency: z.enum(['daily', 'weekly', 'monthly']),
+});
+
+v1.get('/scheduled-scans', async (c) => {
+  const user = c.get('user');
+  const { results } = await c.env.DB.prepare(
+    `SELECT s.*, p.handle, p.platform FROM scheduled_scans s
+     JOIN profiles p ON p.id = s.profile_id
+     WHERE s.user_id = ? ORDER BY s.next_run_at ASC`
+  ).bind(user.userId).all();
+  return c.json({ data: results });
+});
+
+v1.post('/scheduled-scans', async (c) => {
+  const user = c.get('user');
+  const body = await c.req.json();
+  const { profileId, frequency } = scanSchema.parse(body);
+
+  const profile = await c.env.DB.prepare(
+    'SELECT id FROM profiles WHERE id = ? AND user_id = ?'
+  ).bind(profileId, user.userId).first();
+  if (!profile) return c.json({ error: { code: 'NOT_FOUND', message: 'Profile not found' } }, 404);
+
+  const nextRun = new Date();
+  nextRun.setDate(nextRun.getDate() + (frequency === 'daily' ? 1 : frequency === 'weekly' ? 7 : 30));
+
+  const result = await c.env.DB.prepare(
+    'INSERT INTO scheduled_scans (user_id, profile_id, frequency, next_run_at) VALUES (?, ?, ?, ?)'
+  ).bind(user.userId, profileId, frequency, nextRun.toISOString()).run();
+
+  return c.json({ data: { id: result.meta.last_row_id } }, 201);
+});
+
+v1.delete('/scheduled-scans/:id', async (c) => {
+  const user = c.get('user');
+  const { id } = c.req.param();
+  const result = await c.env.DB.prepare(
+    'DELETE FROM scheduled_scans WHERE id = ? AND user_id = ?'
+  ).bind(id, user.userId).run();
+  if (result.meta.changes === 0) return c.json({ error: { code: 'NOT_FOUND', message: 'Schedule not found' } }, 404);
+  return c.json({ data: { success: true } });
+});
+
+// Scheduled CRON handler
+async function scheduled(_event: ScheduledEvent, env: Env, _ctx: ExecutionContext) {
+  // Process deletion requests past 30-day cooling period
+  const deletions = await env.DB.prepare(
     `SELECT id, user_id FROM deletion_requests 
-     WHERE status = 'pending' 
-       AND requested_at <= datetime('now', '-30 days')`
+     WHERE status = 'pending' AND requested_at <= datetime('now', '-30 days')`
   ).all<{ id: number; user_id: number }>();
 
-  for (const req of results) {
+  for (const req of deletions.results) {
     await env.DB.prepare('DELETE FROM consent_records WHERE user_id = ?').bind(req.user_id).run();
     await env.DB.prepare('DELETE FROM audits WHERE user_id = ?').bind(req.user_id).run();
-
-    const profileIds = await env.DB.prepare(
-      'SELECT id FROM profiles WHERE user_id = ?'
-    ).bind(req.user_id).all<{ id: number }>();
-
-    for (const p of profileIds.results) {
-      await env.DB.prepare('DELETE FROM audits WHERE profile_id = ?').bind(p.id).run();
-    }
-
+    const profileIds = await env.DB.prepare('SELECT id FROM profiles WHERE user_id = ?').bind(req.user_id).all<{ id: number }>();
+    for (const p of profileIds.results) await env.DB.prepare('DELETE FROM audits WHERE profile_id = ?').bind(p.id).run();
     await env.DB.prepare('DELETE FROM profiles WHERE user_id = ?').bind(req.user_id).run();
     await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(req.user_id).run();
-    await env.DB.prepare(
-      'UPDATE deletion_requests SET status = ?, processed_at = CURRENT_TIMESTAMP WHERE id = ?'
-    ).bind('completed', req.id).run();
+    await env.DB.prepare('UPDATE deletion_requests SET status = ?, processed_at = CURRENT_TIMESTAMP WHERE id = ?').bind('completed', req.id).run();
+  }
+
+  // Process scheduled scans
+  const scans = await env.DB.prepare(
+    `SELECT s.id, s.profile_id, s.frequency, p.handle, p.platform, p.followers, p.following, p.total_posts, p.engagement_rate
+     FROM scheduled_scans s JOIN profiles p ON p.id = s.profile_id
+     WHERE s.active = 1 AND s.next_run_at <= datetime('now')`
+  ).all<{ id: number; profile_id: number; frequency: string; handle: string; platform: string; followers: number; following: number; total_posts: number; engagement_rate: number }>();
+
+  for (const scan of scans.results) {
+    try {
+      const apiKey = env.GEMINI_API_KEY;
+      if (!apiKey) continue;
+
+      const prompt = `Analyze the social media presence of ${scan.platform} account @${scan.handle}. Profile data: ${JSON.stringify({ followers: scan.followers, following: scan.following, total_posts: scan.total_posts, engagement_rate: scan.engagement_rate })}. Provide a detailed audit in JSON.`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: 'You are a social media audit expert. Return JSON.' }] },
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' },
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json<{ candidates: { content: { parts: { text: string }[] } }[] }>();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
+        await env.DB.prepare('INSERT INTO audits (profile_id, user_id, data) VALUES (?, (SELECT user_id FROM scheduled_scans WHERE id = ?), ?)').bind(scan.profile_id, scan.id, text).run();
+      }
+
+      const nextRun = new Date();
+      nextRun.setDate(nextRun.getDate() + (scan.frequency === 'daily' ? 1 : scan.frequency === 'weekly' ? 7 : 30));
+      await env.DB.prepare('UPDATE scheduled_scans SET next_run_at = ? WHERE id = ?').bind(nextRun.toISOString(), scan.id).run();
+    } catch (e) {
+      console.error('Scheduled scan failed:', scan.id, e);
+    }
   }
 }
 

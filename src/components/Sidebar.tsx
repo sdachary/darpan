@@ -58,8 +58,8 @@ export default function Sidebar() {
       <div className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transition-transform duration-300 lg:translate-x-0 ${!isOpen ? '-translate-x-full' : ''}`}>
         <div className="flex flex-col h-full">
           <div className="p-6">
-            <h1 className="text-xl font-bold text-indigo-600 flex items-center gap-2">
-              <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">
+            <h1 className="text-xl font-bold text-amber-600 flex items-center gap-2">
+              <div className="w-8 h-8 bg-amber-600 rounded-lg flex items-center justify-center text-white">
                 <Target size={20} />
               </div>
               Social Manager AI
@@ -73,7 +73,7 @@ export default function Sidebar() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-amber-50 text-amber-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
                 >
                   <item.icon size={20} />
                   {t(`nav.${item.key}`)}
@@ -89,11 +89,11 @@ export default function Sidebar() {
                 <select
                   value={i18n.language}
                   onChange={(e) => i18n.changeLanguage(e.target.value)}
-                  className="text-xs bg-transparent border border-slate-200 rounded-md px-2 py-1 text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                  className="text-xs bg-transparent border border-slate-200 rounded-md px-2 py-1 text-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-400"
                 >
                   {SUPPORTED_LANGUAGES.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.flag} {lang.label}
+                      {lang.label}
                     </option>
                   ))}
                 </select>

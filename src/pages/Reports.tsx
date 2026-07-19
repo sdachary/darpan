@@ -1,33 +1,133 @@
 import React from 'react';
-import { 
-  FileText, 
-  Download, 
-  ExternalLink,
-  ArrowRight
-} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { FileText, Download, ExternalLink, RefreshCw, Loader2, Clock, Trash2, Plus } from 'lucide-react';
 import { apiFetch } from '../lib/apiClient';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import ReportContent from '../components/ReportContent';
+import type { AuditData } from './Audit';
 
-interface AuditReport { id?: string; created_at?: string; profile: { id: number; handle: string; platform: string } }
+interface AuditReport { id: number; created_at: string; data: string; profile: { id: number; handle: string; platform: string } }
+interface ScheduledScan { id: number; profile_id: number; handle: string; platform: string; frequency: string; next_run_at: string; active: number }
+
+async function generatePDFFromData(auditData: AuditData, filename: string) {
+  const container = document.createElement('div');
+  container.style.position = 'fixed';
+  container.style.left = '-9999px';
+  container.style.top = '0';
+  container.style.width = '800px';
+  container.style.background = '#f8fafc';
+  container.style.padding = '32px';
+  document.body.appendChild(container);
+
+  const root = document.createElement('div');
+  root.id = 'pdf-render-root';
+  container.appendChild(root);
+
+  const cleanup = () => { document.body.removeChild(container); };
+
+  return new Promise<void>((resolve, reject) => {
+    import('react-dom/client').then(({ createRoot }) => {
+      const r = createRoot(root);
+      r.render(<ReportContent data={auditData} />);
+      setTimeout(async () => {
+        try {
+          const canvas = await html2canvas(root, { scale: 2, useCORS: true, logging: false, backgroundColor: '#f8fafc' });
+          const imgData = canvas.toDataURL('image/png');
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width / 2, canvas.height / 2] });
+          pdf.addImage(imgData, 'PNG', 0, 0, canvas.width / 2, canvas.height / 2);
+          pdf.save(`${filename}.pdf`);
+          r.unmount();
+          cleanup();
+          resolve();
+        } catch (e) { r.unmount(); cleanup(); reject(e); }
+      }, 800);
+    });
+  });
+}
 
 export default function Reports() {
+  const navigate = useNavigate();
   const [reports, setReports] = React.useState<AuditReport[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [downloading, setDownloading] = React.useState<string | null>(null);
+  const [rescans, setRescans] = React.useState<Set<string>>(new Set());
+  const [scans, setScans] = React.useState<ScheduledScan[]>([]);
+  const [profiles, setProfiles] = React.useState<{ id: number; handle: string; platform: string }[]>([]);
+  const [selProfile, setSelProfile] = React.useState('');
+  const [selFreq, setSelFreq] = React.useState('weekly');
 
-  React.useEffect(() => {
-    apiFetch('/api/v1/profiles')
-      .then(async (profiles) => {
-        const audits = await Promise.all(profiles.map(async (p: { id: number; handle: string; platform: string }) => {
-          const audit = await apiFetch(`/api/v1/audits/${p.id}`).catch(() => null);
-          return audit ? { ...audit, profile: p } : { profile: p };
-        }));
-        setReports(audits.filter(a => a.id));
-        setLoading(false);
-      });
+  const loadReports = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const p = await apiFetch('/api/v1/profiles');
+      setProfiles(p);
+      const audits = await Promise.all(p.map(async (profile: { id: number; handle: string; platform: string }) => {
+        const res = await apiFetch(`/api/v1/audits/${profile.id}`).catch(() => null);
+        const row = res?.data;
+        return row ? { ...row, id: row.id as number, data: row.data as string, profile } : null;
+      }));
+      setReports(audits.filter(Boolean) as AuditReport[]);
+      const s = await apiFetch('/api/v1/scheduled-scans').catch(() => ({ data: [] }));
+      setScans(s.data || []);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleDownload = async (id: string, handle: string) => {
-    // This is a simplified version - in real app we'd render the report off-screen or fetch the data
-    alert('Generating report for @' + handle);
+  React.useEffect(() => { loadReports(); }, []);
+
+  const addScan = async () => {
+    if (!selProfile) return;
+    await apiFetch('/api/v1/scheduled-scans', {
+      method: 'POST',
+      body: JSON.stringify({ profileId: parseInt(selProfile), frequency: selFreq }),
+    });
+    setSelProfile(''); setSelFreq('weekly');
+    const s = await apiFetch('/api/v1/scheduled-scans');
+    setScans(s.data || []);
+  };
+
+  const deleteScan = async (id: number) => {
+    await apiFetch(`/api/v1/scheduled-scans/${id}`, { method: 'DELETE' });
+    setScans(scans.filter(s => s.id !== id));
+  };
+
+  const handleDownload = async (profileId: number, handle: string) => {
+    setDownloading(String(profileId));
+    try {
+      const res = await apiFetch(`/api/v1/audits/${profileId}`);
+      const raw = res?.data?.data;
+      if (!raw) throw new Error('No audit data found');
+      const auditData: AuditData = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      await generatePDFFromData(auditData, `social-media-audit-${handle}`);
+    } catch (e) {
+      console.error('Download failed:', e);
+      alert('Failed to generate PDF. Please try again.');
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const handleRescan = async (profileId: number, handle: string, platform: string) => {
+    setRescans(s => new Set(s).add(String(profileId)));
+    try {
+      const result = await apiFetch('/api/v1/ai/analyze', {
+        method: 'POST',
+        body: JSON.stringify({ platform, handle, stats: {} }),
+      });
+      if (!result || Object.keys(result).length === 0) throw new Error('Analysis failed');
+      await apiFetch('/api/v1/audits', {
+        method: 'POST',
+        body: JSON.stringify({ profileId, data: result }),
+      });
+      await loadReports();
+    } catch (e) {
+      console.error('Rescan failed:', e);
+      alert('Re-scan failed. Please try again.');
+    } finally {
+      setRescans(s => { const n = new Set(s); n.delete(String(profileId)); return n; });
+    }
   };
 
   return (
@@ -68,7 +168,7 @@ export default function Reports() {
                 <tr key={report.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center font-bold text-xs">
                         {report.profile.handle[0].toUpperCase()}
                       </div>
                       <span className="font-bold text-slate-900">@{report.profile.handle}</span>
@@ -82,15 +182,25 @@ export default function Reports() {
                       {report.created_at ? new Date(report.created_at).toLocaleDateString() : '-'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right space-x-2">
-                    <button 
-                      onClick={() => handleDownload(report.id ?? '', report.profile.handle)}
-                      className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
+                  <td className="px-6 py-4 text-right space-x-1">
+                    <button
+                      onClick={() => handleRescan(report.profile.id, report.profile.handle, report.profile.platform)}
+                      disabled={rescans.has(String(report.profile.id))}
+                      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all disabled:opacity-50"
+                      title="Re-scan"
+                    >
+                      {rescans.has(String(report.profile.id)) ? <Loader2 size={18} className="animate-spin" /> : <RefreshCw size={18} />}
+                    </button>
+                    <button
+                      onClick={() => handleDownload(report.profile.id, report.profile.handle)}
+                      disabled={downloading === String(report.profile.id)}
+                      className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-all disabled:opacity-50"
                       title="Download PDF"
                     >
-                      <Download size={18} />
+                      {downloading === String(report.profile.id) ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                     </button>
-                    <button 
+                    <button
+                      onClick={() => navigate(`/audit?profileId=${report.profile.id}`)}
                       className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-all"
                       title="View Online"
                     >
@@ -104,25 +214,49 @@ export default function Reports() {
         </table>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-indigo-600 p-8 rounded-3xl text-white space-y-4 relative overflow-hidden">
-          <div className="relative z-10">
-            <h3 className="text-xl font-bold">Need a custom report?</h3>
-            <p className="text-indigo-100 text-sm">Our agency plan allows you to generate white-labeled reports with your own branding.</p>
-            <button className="mt-6 px-6 py-3 bg-white text-indigo-600 rounded-xl font-bold text-sm hover:bg-indigo-50 transition-colors">
-              Upgrade to Agency
-            </button>
-          </div>
-          <FileText className="absolute -bottom-4 -right-4 w-32 h-32 text-white/10 rotate-12" />
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6">
+        <div className="flex items-center gap-3">
+          <Clock size={24} className="text-amber-600" />
+          <h2 className="text-xl font-bold text-slate-900">Scheduled Scans</h2>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-slate-200 space-y-4">
-          <h3 className="text-xl font-bold text-slate-900">Automated Audits</h3>
-          <p className="text-slate-500 text-sm">Schedule weekly or monthly audits to track your brand growth automatically.</p>
-          <div className="flex items-center gap-2 text-indigo-600 font-bold text-sm cursor-pointer hover:gap-3 transition-all">
-            Configure Schedule <ArrowRight size={16} />
+        {profiles.length > 0 && (
+          <div className="flex gap-3 items-end">
+            <div className="space-y-1 flex-1">
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Profile</label>
+              <select value={selProfile} onChange={e => setSelProfile(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                <option value="">Select profile...</option>
+                {profiles.map(p => <option key={p.id} value={p.id}>@{p.handle} ({p.platform})</option>)}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Frequency</label>
+              <select value={selFreq} onChange={e => setSelFreq(e.target.value)} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <button onClick={addScan} disabled={!selProfile} className="p-2.5 bg-amber-600 text-white rounded-xl hover:bg-amber-700 disabled:opacity-50 transition-all"><Plus size={20} /></button>
           </div>
-        </div>
+        )}
+
+        {scans.length === 0 ? (
+          <p className="text-sm text-slate-400">No scheduled scans yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {scans.map(s => (
+              <div key={s.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                <div className="flex items-center gap-3">
+                  <span className="font-bold text-slate-900 text-sm">@{s.handle}</span>
+                  <span className="text-xs text-slate-500 bg-white px-2 py-0.5 rounded capitalize">{s.frequency}</span>
+                  <span className="text-xs text-slate-400">Next: {new Date(s.next_run_at).toLocaleDateString()}</span>
+                </div>
+                <button onClick={() => deleteScan(s.id)} className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"><Trash2 size={16} /></button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

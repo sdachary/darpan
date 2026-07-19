@@ -121,7 +121,7 @@ export default function Privacy() {
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-3xl mx-auto px-6 py-12">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 transition-colors mb-8 font-medium">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-amber-600 transition-colors mb-8 font-medium">
           <ArrowLeft size={16} />
           Back to App
         </Link>
@@ -133,7 +133,7 @@ export default function Privacy() {
           {sections.map((section) => (
             <section key={section.title}>
               <h2 className="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                <section.icon size={24} className="text-indigo-600" />
+                <section.icon size={24} className="text-amber-600" />
                 {section.title}
               </h2>
               {section.content.map((block: ContentBlock, i: number) => (
@@ -144,7 +144,7 @@ export default function Privacy() {
                     <ul className="space-y-2 text-slate-600 mb-3">
                       {block.items.map((item: string) => (
                         <li key={item} className="flex items-start gap-2">
-                          <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                          <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                           {item}
                         </li>
                       ))}
@@ -173,9 +173,9 @@ export default function Privacy() {
                     </div>
                   )}
                   {block.dpo && (
-                    <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 mb-3">
+                    <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-3">
                       <p className="text-slate-700 font-medium">Data Protection Officer</p>
-                      <p className="text-slate-600">Email: <a href="mailto:dpo@darpan.app" className="text-indigo-600 hover:underline">dpo@darpan.app</a></p>
+                      <p className="text-slate-600">Email: <a href="mailto:dpo@darpan.app" className="text-amber-600 hover:underline">dpo@darpan.app</a></p>
                       <p className="text-slate-600">Response Time: Within 72 hours</p>
                       <p className="text-slate-600">Bengaluru, Karnataka, India</p>
                     </div>

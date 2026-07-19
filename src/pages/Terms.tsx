@@ -5,7 +5,7 @@ export default function Terms() {
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-3xl mx-auto px-6 py-12">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 transition-colors mb-8 font-medium">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-amber-600 transition-colors mb-8 font-medium">
           <ArrowLeft size={16} />
           Back to App
         </Link>
@@ -32,19 +32,19 @@ export default function Terms() {
             <h2 className="text-2xl font-bold text-slate-900 mb-3">3. User Accounts</h2>
             <ul className="space-y-2 text-slate-600">
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 You must provide accurate information when creating an account
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 You are responsible for maintaining the confidentiality of your credentials
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 You must notify us immediately of any unauthorized use
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 We reserve the right to suspend or terminate accounts for violation of these terms
               </li>
             </ul>
@@ -80,7 +80,7 @@ export default function Terms() {
             <h2 className="text-2xl font-bold text-slate-900 mb-3">6. Data & Privacy</h2>
             <p className="text-slate-600 leading-relaxed">
               Your use of the Service is governed by our{' '}
-              <Link to="/privacy" className="text-indigo-600 hover:underline">Privacy Policy</Link>
+              <Link to="/privacy" className="text-amber-600 hover:underline">Privacy Policy</Link>
               , which is incorporated by reference.
             </p>
           </section>
@@ -89,15 +89,15 @@ export default function Terms() {
             <h2 className="text-2xl font-bold text-slate-900 mb-3">7. Intellectual Property</h2>
             <ul className="space-y-2 text-slate-600">
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 The Service and its content are owned by Darpan and its licensors
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 You retain ownership of any data you submit
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-600 mt-1.5 shrink-0">•</span>
+                <span className="text-amber-600 mt-1.5 shrink-0">•</span>
                 We claim no intellectual property rights over your data
               </li>
             </ul>
@@ -135,7 +135,7 @@ export default function Terms() {
             <h2 className="text-2xl font-bold text-slate-900 mb-3">12. Contact</h2>
             <p className="text-slate-600 leading-relaxed">
               For questions about these terms:{' '}
-              <a href="mailto:sdachary@gmail.com" className="text-indigo-600 hover:underline">sdachary@gmail.com</a>
+              <a href="mailto:sdachary@gmail.com" className="text-amber-600 hover:underline">sdachary@gmail.com</a>
             </p>
           </section>
         </div>

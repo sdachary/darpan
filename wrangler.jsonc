@@ -6,8 +6,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "darpan-db",
-      "database_id": "{D1_DATABASE_ID}"
+      "database_name": "social-blueprint-db",
+      "database_id": "b9b39c77-9029-4111-bae2-ed02d71f7375"
     }
   ],
   "vars": {

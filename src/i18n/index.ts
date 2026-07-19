@@ -4,8 +4,8 @@ import en from './locales/en.json';
 import hi from './locales/hi.json';
 
 export const SUPPORTED_LANGUAGES = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'hi', label: 'हिन्दी', flag: '🇮🇳' },
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'हिन्दी' },
 ];
 
 const saved = typeof window !== 'undefined' ? localStorage.getItem('i18nextLng') : null;
