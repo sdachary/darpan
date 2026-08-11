@@ -1,3 +1,5 @@
+// Copyright 2026 S Deepak Achary
+// Licensed under the Apache License, Version 2.0
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
