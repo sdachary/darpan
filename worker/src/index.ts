@@ -248,7 +248,8 @@ const authMiddleware = async (c: AppContext, next: Next) => {
       c.set('user', { userId: dbUser.id, email: dbUser.email });
       await next();
       return;
-    } catch {
+    } catch (err) {
+      console.error('[auth] session validation failed:', err);
       return c.json({ error: { code: 'UNAUTHORIZED', message: 'Session validation failed' } }, 401);
     }
   }
@@ -262,8 +263,6 @@ app.all('/auth/v2/*', proxyBetterAuth);
 
 const v1 = new Hono<{ Bindings: Env; Variables: Variables }>();
 v1.use('*', authMiddleware);
-
-app.route('/api/v1', v1);
 
 // Error handling
 app.onError((err, c) => {
@@ -889,5 +888,8 @@ async function scheduled(_event: ScheduledEvent, env: Env, _ctx: ExecutionContex
     }
   }
 }
+
+// Mount /api/v1 sub-app AFTER all v1 routes so Hono registers them (Hono captures sub-app routes at mount time)
+app.route('/api/v1', v1);
 
 export default { ...app, scheduled };
