@@ -31,7 +31,7 @@ const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 const APP_NAME = 'darpan';
 
 // Better-Auth proxy — /auth/v2/*
-async function proxyBetterAuth(c: AppContext, next: Next) {
+async function proxyBetterAuth(c: AppContext, _next: Next) {
   const reqPath = c.req.path;
   const search = new URL(c.req.url).search;
   const BETTER_AUTH_URL = c.env.BETTER_AUTH_URL;
