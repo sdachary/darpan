@@ -6,7 +6,7 @@ import { logger } from 'hono/logger';
 import { z } from 'zod';
 
 type AppContext = Context<{ Bindings: Env; Variables: Variables }>;
-import { generateToken, verifyToken, hashPassword, verifyPassword } from './auth';
+import { generateToken, verifyToken, hashPassword, verifyPassword, generateResetToken, verifyResetToken } from './auth';
 import { checkKV } from './rate-limit';
 
 export interface Env {
@@ -18,6 +18,7 @@ export interface Env {
   STRIPE_SECRET_KEY: string;
   APP_URL: string;
   JWT_SECRET: string;
+  BETTER_AUTH_URL: string;
   ENVIRONMENT: string;
 }
 
@@ -26,6 +27,106 @@ type Variables = {
 };
 
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
+
+const APP_NAME = 'darpan';
+
+// Better-Auth proxy — /auth/v2/*
+async function proxyBetterAuth(c: AppContext, next: Next) {
+  const reqPath = c.req.path;
+  const search = new URL(c.req.url).search;
+  const BETTER_AUTH_URL = c.env.BETTER_AUTH_URL;
+
+  if (!BETTER_AUTH_URL) {
+    return c.json({ error: { code: 'CONFIG_ERROR', message: 'BETTER_AUTH_URL not configured' } }, 500);
+  }
+
+  const targetUrl = `${BETTER_AUTH_URL}${reqPath}${search}`;
+
+  // Forward headers, remove host
+  const forwardHeaders = new Headers(c.req.raw.headers);
+  forwardHeaders.delete('host');
+
+  try {
+    const response = await fetch(targetUrl, {
+      method: c.req.method,
+      headers: forwardHeaders,
+      body: c.req.method === 'GET' || c.req.method === 'HEAD' ? null : await c.req.raw.arrayBuffer(),
+      redirect: 'follow',
+    });
+
+    // Collect all Set-Cookie headers (multiple cookies = separate headers)
+    const getSetCookie = (res: Response): string[] =>
+      (res.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie?.() ??
+      (res.headers.get('set-cookie') ? [res.headers.get('set-cookie') as string] : []);
+    const setCookies = getSetCookie(response);
+
+    // App isolation check paths
+    const appCheckPaths = [
+      '/auth/v2/sign-in/email',
+      '/auth/v2/sign-up/email',
+      '/auth/v2/session',
+      '/auth/v2/verify',
+    ];
+
+    const shouldCheckApp = appCheckPaths.some((p) => reqPath === p || reqPath.startsWith(p));
+
+    if (shouldCheckApp && response.ok && response.headers.get('content-type')?.includes('json')) {
+      const body = await response.json<{ user?: { app?: string }; data?: { user?: { app?: string } } }>();
+      const user = body?.user || body?.data?.user || null;
+
+      if (user && !user.app) user.app = APP_NAME;
+      if (user && user.app !== APP_NAME) {
+        return c.json({ error: { code: 'FORBIDDEN', message: `Access denied: this account is not registered with ${APP_NAME}.` } }, 403);
+      }
+
+      // Rewrite Set-Cookie for cross-site (SameSite=None; Secure)
+      const headers = new Headers();
+      headers.set('Content-Type', 'application/json');
+      headers.set('Access-Control-Allow-Origin', c.env.APP_URL);
+      headers.set('Vary', 'Origin');
+
+      for (const cookie of setCookies) {
+        let modifiedCookie = cookie;
+        // Replace SameSite=Lax|Strict|None with SameSite=None
+        modifiedCookie = modifiedCookie.replace(/SameSite=(Lax|Strict|None)/i, 'SameSite=None');
+        // Add Secure if missing
+        if (!/;\s*Secure\b/i.test(modifiedCookie)) {
+          modifiedCookie += '; Secure';
+        }
+        headers.append('Set-Cookie', modifiedCookie);
+      }
+
+      return new Response(JSON.stringify(body), { status: response.status, headers });
+    }
+
+    // For other paths (including sign-out), just forward
+    const headers = new Headers(response.headers);
+    headers.delete('set-cookie');
+    headers.set('Access-Control-Allow-Origin', c.env.APP_URL);
+    headers.set('Vary', 'Origin');
+
+    // Rewrite Set-Cookie for cross-site
+    for (const cookie of setCookies) {
+      let modifiedCookie = cookie;
+      modifiedCookie = modifiedCookie.replace(/SameSite=(Lax|Strict|None)/i, 'SameSite=None');
+      if (!/;\s*Secure\b/i.test(modifiedCookie)) {
+        modifiedCookie += '; Secure';
+      }
+      headers.append('Set-Cookie', modifiedCookie);
+    }
+
+    // Sign-out: also clear darpan_token and better-auth.session_token
+    if (reqPath === '/auth/v2/sign-out') {
+      const clearOpts = 'Max-Age=0; Path=/; SameSite=None; Secure';
+      headers.append('Set-Cookie', `darpan_token=; ${clearOpts}`);
+      headers.append('Set-Cookie', `better-auth.session_token=; ${clearOpts}`);
+    }
+
+    return new Response(response.body, { status: response.status, headers });
+  } catch {
+    return c.json({ error: { code: 'BAD_GATEWAY', message: 'Auth server unreachable' } }, 502);
+  }
+}
 
 // Logger
 app.use('*', logger());
@@ -73,7 +174,7 @@ const rateLimitAuth = async (c: AppContext, next: Next) => {
   await next();
 };
 
-// Auth middleware (v1)
+// Auth middleware (v1) — dual mode: legacy JWT (darpan_token) OR Better-Auth cookie session
 const authMiddleware = async (c: AppContext, next: Next) => {
   const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health',   '/api/v1/auth/google/url', '/api/v1/auth/google/callback', '/api/v1/privacy/dpo', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password'];
   if (publicPaths.includes(c.req.path)) {
@@ -81,22 +182,83 @@ const authMiddleware = async (c: AppContext, next: Next) => {
     return;
   }
 
+  // 1. Try legacy Authorization: Bearer <JWT> or darpan_token cookie
   const authHeader = c.req.header('Authorization');
   const cookieToken = c.req.header('Cookie')?.split(';').find((p: string) => p.trim().startsWith('darpan_token='))?.split('=')[1];
-  const token = authHeader?.replace('Bearer ', '') || cookieToken;
+  const legacyToken = authHeader?.replace('Bearer ', '') || cookieToken;
 
-  if (!token) {
-    return c.json({ error: { code: 'UNAUTHORIZED', message: 'Missing token' } }, 401);
+  if (legacyToken) {
+    try {
+      const user = await verifyToken(legacyToken, c.env);
+      c.set('user', user);
+      await next();
+      return;
+    } catch {
+      // Legacy token invalid/expired — fall through to cookie session check
+    }
   }
 
-  try {
-    const user = await verifyToken(token, c.env);
-    c.set('user', user);
-    await next();
-  } catch {
-    return c.json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired token' } }, 401);
+  // 2. Try Better-Auth cookie session (better-auth.session_token)
+  const cookieHeader = c.req.header('Cookie');
+  const sessionToken = cookieHeader?.split(';').find((p: string) => p.trim().startsWith('better-auth.session_token='))?.split('=')[1];
+
+  if (sessionToken) {
+    const BETTER_AUTH_URL = c.env.BETTER_AUTH_URL;
+    if (!BETTER_AUTH_URL) {
+      return c.json({ error: { code: 'CONFIG_ERROR', message: 'BETTER_AUTH_URL not configured' } }, 500);
+    }
+
+    try {
+      // Forward the cookie to Better-Auth /session endpoint
+      const sessionRes = await fetch(`${BETTER_AUTH_URL}/auth/v2/session`, {
+        headers: {
+          Cookie: `better-auth.session_token=${sessionToken}`,
+        },
+      });
+
+      if (!sessionRes.ok) {
+        return c.json({ error: { code: 'UNAUTHORIZED', message: 'Invalid session' } }, 401);
+      }
+
+      const sessionData = await sessionRes.json<{ user?: { app?: string; email?: string }; data?: { user?: { app?: string; email?: string } } }>();
+      const user = sessionData?.user || sessionData?.data?.user || null;
+
+      if (!user) {
+        return c.json({ error: { code: 'UNAUTHORIZED', message: 'No user in session' } }, 401);
+      }
+
+      const userEmail = user.email;
+      if (!userEmail) {
+        return c.json({ error: { code: 'UNAUTHORIZED', message: 'No email in session' } }, 401);
+      }
+
+      // App isolation: reject if user.app !== 'darpan'
+      if (user.app && user.app !== APP_NAME) {
+        return c.json({ error: { code: 'FORBIDDEN', message: `Access denied: this account is not registered with ${APP_NAME}.` } }, 403);
+      }
+
+      // Upsert user in D1 by email
+      let dbUser = await c.env.DB.prepare('SELECT id, email FROM users WHERE email = ?').bind(userEmail).first<{ id: number; email: string }>();
+
+      if (!dbUser) {
+        const result = await c.env.DB.prepare('INSERT INTO users (email) VALUES (?)').bind(userEmail).run();
+        dbUser = { id: result.meta.last_row_id, email: userEmail };
+      }
+
+      c.set('user', { userId: dbUser.id, email: dbUser.email });
+      await next();
+      return;
+    } catch {
+      return c.json({ error: { code: 'UNAUTHORIZED', message: 'Session validation failed' } }, 401);
+    }
   }
+
+  // 3. No valid auth found
+  return c.json({ error: { code: 'UNAUTHORIZED', message: 'Missing token' } }, 401);
 };
+
+// Mount Better-Auth proxy BEFORE /api/v1 so it's not gated by authMiddleware
+app.all('/auth/v2/*', proxyBetterAuth);
 
 const v1 = new Hono<{ Bindings: Env; Variables: Variables }>();
 v1.use('*', authMiddleware);
