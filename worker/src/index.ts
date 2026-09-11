@@ -40,7 +40,8 @@ async function proxyBetterAuth(c: AppContext, _next: Next) {
     return c.json({ error: { code: 'CONFIG_ERROR', message: 'BETTER_AUTH_URL not configured' } }, 500);
   }
 
-  const targetUrl = `${BETTER_AUTH_URL}${reqPath}${search}`;
+  const targetPath = reqPath.replace(/^\/auth\/v2/, '/api/auth');
+  const targetUrl = `${BETTER_AUTH_URL}${targetPath}${search}`;
 
   // Forward headers, remove host
   const forwardHeaders = new Headers(c.req.raw.headers);
