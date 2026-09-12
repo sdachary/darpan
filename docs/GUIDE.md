@@ -6,226 +6,113 @@ priority: medium
 tags: [project/darpan]
 ---
 
-# Cloudflare Deployment Guide
+# Deployment & Operations Guide
 
-This guide walks you through deploying Darpan using Cloudflare Pages for the frontend and a dedicated Cloudflare Worker for the backend API.
+Deploying and operating Darpan: Cloudflare Pages for the frontend, a Cloudflare Worker (`darpan-worker`) for the API, and Cloudflare D1 + KV for data.
 
 ## Architecture
 
 ```mermaid
 graph TD
-    Browser[Browser / React App] -->|HTTPS| Pages[Cloudflare Pages]
-    Browser -->|/api/* authenticated| Worker[Cloudflare Worker / Hono]
-    Worker -->|SQL queries| D1[(Cloudflare D1 Database)]
+    Browser[Browser / React App] -->|/api/* + /auth/v2/*| Worker[Cloudflare Worker / Hono]
+    Worker -->|SQL| D1[(Cloudflare D1)]
+    Worker -->|ratelimit| KV[(Cloudflare KV)]
+    Worker -->|/auth/v2 proxy| BA[Shared Better-Auth backend]
+    Worker -->|AI| Gemini[Gemini API]
 ```
 
-## Prerequisites
+## Components & Config
 
-- [Node.js 20+](https://nodejs.org/)
-- A [Cloudflare account](https://dash.cloudflare.com/sign-up) (free tier is sufficient)
-- Wrangler CLI: `npm install -g wrangler`
-- A [Google AI Studio API key](https://aistudio.google.com/apikey) for Gemini
+- **Frontend** — `src/`, built with Vite, deployed to Cloudflare Pages (`darpan`).
+- **Worker** — `worker/` (Hono). Config lives in `worker/wrangler.toml`:
+  - D1 binding `DB` → database `social-blueprint-db`
+  - KV namespace binding `KV` (rate limiting)
+  - Vars: `BETTER_AUTH_URL` (shared Better-Auth), `APP_URL`, `ENVIRONMENT`
+  - Cron trigger: `0 6 * * *` (scheduled scans + DPDP deletion purge)
 
----
-
-## Step 1 — Authenticate with Cloudflare
+## Local Development
 
 ```bash
-wrangler login
+npm install                 # frontend deps
+cd worker && npm install    # worker deps
+
+npm run dev                 # frontend (Vite)
+cd worker && npm run dev    # worker + local D1 (wrangler dev)
 ```
 
-This opens a browser window to authorize Wrangler to your Cloudflare account.
+Set `VITE_API_URL` (see `.env.example`) to the local worker (`http://localhost:8787`) or the deployed URL.
 
----
-
-## Step 2 — Create the D1 Database
+## Database Migrations
 
 ```bash
-wrangler d1 create darpan-db
+cd worker && npm run db:migrate     # executes worker/schema.sql
 ```
 
-Copy the `database_id` from the output, then open `worker/wrangler.toml` and replace the placeholder:
+`schema.sql` creates: `users`, `profiles`, `audits`, `consent_records`, `deletion_requests`, `scheduled_scans`.
 
-```toml
-[[d1_databases]]
-binding = "DB"
-database_name = "darpan-db"
-database_id = "YOUR_D1_DATABASE_ID"   # <-- replace this
-```
+## Secrets & Variables
 
----
-
-## Step 3 — Run Database Migrations
+Runtime secrets (set per worker):
 
 ```bash
 cd worker
-wrangler d1 execute darpan-db --file=./schema.sql --remote
+wrangler secret put GEMINI_API_KEY       # required — Gemini
+wrangler secret put GOOGLE_CLIENT_ID     # Google OAuth
+wrangler secret put GOOGLE_CLIENT_SECRET # Google OAuth
+wrangler secret put STRIPE_SECRET_KEY    # optional — payments
+wrangler secret put JWT_SECRET           # required — legacy JWT signing
 ```
 
-This creates the `users`, `profiles`, and `audits` tables in your D1 database.
+`BETTER_AUTH_URL`, `APP_URL`, and `ENVIRONMENT` are `[vars]` in `worker/wrangler.toml` (no secret needed).
 
----
+GitHub Actions secrets (see `.github/workflows/deploy.yml`):
 
-## Step 4 — Set Worker Secrets
+| Secret | Used for |
+|--------|----------|
+| `CLOUDFLARE_API_TOKEN` | Worker + Pages deploys (wrangler-action, account scope) |
+| `VITE_API_URL` | Baked into the frontend build (`npm run build`) |
 
-Set the secrets that the Worker needs at runtime:
+## Deploy
+
+Push to `main` triggers `.github/workflows/deploy.yml`: `npm ci` → gitleaks → lint → typecheck → test → `npm run build` (with `VITE_API_URL`) → `npm ci --prefix worker` → `wrangler deploy` (worker dir) → `wrangler pages deploy dist --project-name=darpan`.
+
+Manual equivalents:
+
+| Action | Command |
+|--------|---------|
+| Worker | `cd worker && npm run deploy` |
+| Frontend | `VITE_API_URL=https://darpan-worker.sdachary-582.workers.dev npm run build` then `wrangler pages deploy dist --project-name=darpan` |
+| Migrations (remote) | `cd worker && wrangler d1 execute social-blueprint-db --file=./schema.sql --remote` |
+| Secrets | `cd worker && wrangler secret put <NAME>` |
+
+## Backups
+
+Cloudflare D1 provides automatic backups:
 
 ```bash
-# Required: Google Gemini API key
-wrangler secret put GEMINI_API_KEY
-
-# Required: Frontend URL for CORS (set after Pages deploy, or use * for testing)
-wrangler secret put APP_URL
-
-# Optional: Stripe secret key for subscription payments
-wrangler secret put STRIPE_SECRET_KEY
+npx wrangler d1 backup create social-blueprint-db   # on-demand
+npx wrangler d1 backup list social-blueprint-db
+npx wrangler d1 backup download social-blueprint-db <backup-id>
+npx wrangler d1 backup restore social-blueprint-db <backup-id>
 ```
 
-Each command will prompt you to paste the value.
+**RTO / RPO:** RTO < 30 minutes, RPO < 24 hours.
 
----
+## Verifying a Deployment
 
-## Step 4b — Set up Google OAuth (Optional)
-
-To enable "Sign in with Google", you need to create OAuth 2.0 credentials in the Google Cloud Console.
-
-1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Navigate to **APIs & Services → Credentials**.
-3. Click **Create Credentials → OAuth client ID**. (If requested, configure the OAuth consent screen first).
-4. Set Application type to **Web application**.
-5. Add your application's API URL to the **Authorized redirect URIs**.
-   - Note: The URI must end with exactly `/api/auth/google/callback`.
-   - Example if using Pages Functions: `https://darpan.pages.dev/api/auth/google/callback`
-   - Example if using raw Worker: `https://darpan-worker.<your-subdomain>.workers.dev/api/auth/google/callback`
-6. Click **Create** and copy the Client ID and Client Secret.
-
-Set them in your Worker credentials:
-```bash
-wrangler secret put GOOGLE_CLIENT_ID
-wrangler secret put GOOGLE_CLIENT_SECRET
-```
-
----
-
-## Step 5 — Deploy the Worker
-
-```bash
-cd worker
-npm install
-wrangler deploy
-```
-
-Note the Worker URL from the output — it looks like:
-`https://darpan-worker.<your-subdomain>.workers.dev`
-
----
-
-## Step 6 — Build and Deploy the Frontend
-
-From the project root:
-
-```bash
-VITE_API_URL=https://darpan-worker.<your-subdomain>.workers.dev npm run build
-```
-
-Then create a Cloudflare Pages project and deploy:
-
-```bash
-wrangler pages project create darpan
-wrangler pages deploy dist --project-name=darpan
-```
-
-Note the Pages URL — it looks like:
-`https://darpan.pages.dev`
-
----
-
-## Step 7 — Update the APP_URL Secret
-
-Now that you have the Pages URL, update the Worker's `APP_URL` secret so CORS is scoped correctly:
-
-```bash
-cd worker
-wrangler secret put APP_URL
-# paste: https://darpan.pages.dev
-```
-
----
-
-## Step 8 — Set Up GitHub Actions (optional, for CI/CD)
-
-Add the following secrets to your GitHub repository
-(**Settings → Secrets and variables → Actions**):
-
-| Secret                  | Value                                          |
-|-------------------------|------------------------------------------------|
-| `CLOUDFLARE_API_TOKEN`  | API token with Pages + Workers + D1 edit perms |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare Account ID                     |
-| `CLOUDFLARE_WORKER_URL` | Worker URL from Step 5                         |
-
-Every push to `main` will now automatically:
-1. Run D1 migrations
-2. Deploy the Worker
-3. Build the frontend with the correct `VITE_API_URL`
-4. Deploy the frontend to Pages
-
-### Creating a scoped Cloudflare API token
-
-1. Go to [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens)
-2. Click **Create Token → Custom Token**
-3. Add these permissions:
-   - **Account → Cloudflare Pages → Edit**
-   - **Account → Workers Scripts → Edit**
-   - **Account → D1 → Edit**
-4. Set **Account Resources → Include → your account**
-5. Click **Continue to summary → Create Token**
-
----
-
-## Step 9 — Verify the Deployment
-
-1. Open your Pages URL: `https://darpan.pages.dev`
-2. Sign in with the demo credentials
-3. Add a profile and run an AI audit to confirm end-to-end connectivity
-
----
-
-## Updating the Deployment
-
-| What changed     | Command                                      |
-|------------------|----------------------------------------------|
-| Frontend only    | `npm run build && wrangler pages deploy dist` |
-| Worker only      | `cd worker && wrangler deploy`               |
-| Schema changes   | `cd worker && wrangler d1 execute darpan-db --file=./schema.sql --remote` |
-| Secrets          | `cd worker && wrangler secret put <NAME>`    |
-
-Or just push to `main` — the GitHub Actions workflow handles all of the above automatically.
-
----
-
-## Free Tier Limits
-
-| Resource        | Free limit               |
-|-----------------|--------------------------|
-| Pages builds    | 500 builds/month         |
-| Workers requests| 100,000 requests/day     |
-| D1 reads        | 5,000,000 reads/day      |
-| D1 writes       | 100,000 writes/day       |
-
-Darpan comfortably fits within the free tier for personal or small-team use.
-
----
+1. Open the Pages URL (`https://darpan.pages.dev`).
+2. Sign in with an email or Google account (Better-Auth).
+3. Add a profile and run an AI audit to confirm end-to-end connectivity.
+4. Check `GET /api/v1/health` on the worker returns `{ data: { status: "ok" } }`; Swagger UI lives at `/api/docs`.
 
 ## Troubleshooting
 
-**CORS errors in the browser**
-Make sure `APP_URL` Worker secret matches your Pages domain exactly (no trailing slash).
+**CORS errors** — `APP_URL` (worker var) must match the frontend origin exactly (no trailing slash).
 
-**`YOUR_D1_DATABASE_ID` not replaced**
-Open `worker/wrangler.toml` and paste the `database_id` from Step 2.
+**401 / session errors on `/auth/v2/*`** — confirm `BETTER_AUTH_URL` reaches the shared Better-Auth backend and the worker origin is in its `trustedOrigins`.
 
-**Gemini API errors**
-Verify `GEMINI_API_KEY` is set: `wrangler secret list` (inside `worker/`).
+**500 on `/api/v1/profiles`** — run the migrations; the `profiles` table may not exist yet.
 
-**Worker 500 on `/api/profiles`**
-Run migrations again (Step 3) — the database tables may not exist yet.
+**Gemini errors** — verify `GEMINI_API_KEY`: `cd worker && wrangler secret list`.
+
+**Sign-in with Google fails** — ensure `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set and the authorized redirect URI ends with `/api/v1/auth/google/callback`.

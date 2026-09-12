@@ -8,7 +8,9 @@
 |-------|-----------|
 | Runtime | Node.js (Vite) + Cloudflare Workers |
 | Framework | React + TypeScript (Vite) |
-| Database | Cloudflare D1 |
+| API | Hono (Cloudflare Worker, `worker/`) |
+| Database | Cloudflare D1 (rate limiting via KV) |
+| Auth | Shared Better-Auth backend (proxied via `/auth/v2/*`) |
 | Deploy | Cloudflare Pages + Workers |
 
 ## Quick Start
@@ -16,9 +18,11 @@
 ```bash
 cp .env.example .env
 npm install
-npm run dev    # frontend
-npm run dev:cf # worker + D1
+npm run dev               # frontend (Vite)
+cd worker && npm run dev  # API worker + D1 locally (wrangler dev)
 ```
+
+Set `VITE_API_URL` in `.env` to the worker URL (local `http://localhost:8787` or the deployed URL) so the frontend can reach the API.
 
 ## Commands
 
@@ -27,7 +31,18 @@ npm run dev:cf # worker + D1
 | `npm test` | Run tests (vitest) |
 | `npm run build` | Build for production |
 | `npm run lint` | Check code style |
+| `npm run typecheck` | Type-check with tsc |
 | `npm run dev` | Start dev server |
+
+Worker scripts (run from `worker/`): `npm run dev`, `npm run deploy`, `npm run db:migrate`.
+
+## Documentation
+
+- [docs/API.md](docs/API.md) — API reference + error codes
+- [docs/GUIDE.md](docs/GUIDE.md) — deployment, backups, operations
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — end-user guide
+- [docs/SECURITY.md](docs/SECURITY.md) — security policy
+- [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md), [docs/TERMS_OF_SERVICE.md](docs/TERMS_OF_SERVICE.md), [docs/PRICING.md](docs/PRICING.md) — legal and product docs
 
 ## Env Vars
 
