@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:cf": "wrangler pages dev . --compatibility-date=2024-03-22 --d1 DB",
+    "dev:cf": "npm --prefix worker run dev",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "d1:init": "wrangler d1 execute darpan-db --local --file=schema.sql"
+    "d1:init": "wrangler d1 execute social-blueprint-db --local --file=schema.sql"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.2",
