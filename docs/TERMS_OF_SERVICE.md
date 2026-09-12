@@ -43,7 +43,7 @@ We may terminate or suspend your access at any time, with or without cause, with
 We reserve the right to modify these terms at any time. We will notify users of material changes via email or in-app notification. Continued use after changes constitutes acceptance.
 
 ## 11. Governing Law
-These terms shall be governed by the laws of India. Any disputes shall be resolved in the courts of [City, State].
+These terms shall be governed by the laws of India. Any disputes shall be resolved in the courts of Bengaluru, Karnataka, India.
 
 ## 12. Contact
 For questions about these terms: dpo@darpan.app
