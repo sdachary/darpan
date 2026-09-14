@@ -120,8 +120,8 @@ export default function Login() {
               ) : (
                 <>
                   <div className="space-y-2">
-                    <label className="text-sm font-bold text-slate-700">Email Address</label>
-                    <input type="email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} required placeholder="name@company.com" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium" />
+                    <label htmlFor="forgot-email" className="text-sm font-bold text-slate-700">Email Address</label>
+                    <input id="forgot-email" type="email" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} required placeholder="name@company.com" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium" />
                   </div>
                   <button type="submit" disabled={loading} className="w-full py-4 bg-amber-600 text-white rounded-xl font-bold hover:bg-amber-700 shadow-lg shadow-amber-100 transition-all disabled:opacity-70">
                     {loading ? 'Sending...' : 'Send Reset Link'}
@@ -134,10 +134,11 @@ export default function Login() {
           <>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-bold text-slate-700">Email Address</label>
+              <label htmlFor="login-email" className="text-sm font-bold text-slate-700">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input 
+                  id="login-email"
                   type="email" 
                   name="email"
                   required
@@ -149,7 +150,7 @@ export default function Login() {
 
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-sm font-bold text-slate-700">Password</label>
+                <label htmlFor="login-password" className="text-sm font-bold text-slate-700">Password</label>
                 {isLogin && (
                   <button type="button" onClick={() => { setIsForgot(true); setError(''); }} className="text-xs font-bold text-amber-600 hover:text-amber-700">
                     Forgot?
@@ -159,6 +160,7 @@ export default function Login() {
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input 
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required

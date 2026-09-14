@@ -173,7 +173,7 @@ export default function Audit() {
             <form onSubmit={handleAnalyze} className="space-y-8">
               {/* Platform Selection */}
               <div className="space-y-4">
-                <label className="text-sm font-bold text-slate-700 uppercase tracking-wider">1. Select Platform</label>
+                <span className="text-sm font-bold text-slate-700 uppercase tracking-wider block">1. Select Platform</span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {PLATFORMS.map((p) => (
                     <button
@@ -195,10 +195,11 @@ export default function Audit() {
 
               {/* Profile URL */}
               <div className="space-y-4">
-                <label className="text-sm font-bold text-slate-700 uppercase tracking-wider">2. Profile URL</label>
+                <label htmlFor="audit-url" className="text-sm font-bold text-slate-700 uppercase tracking-wider">2. Profile URL</label>
                 <div className="relative">
                   <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                   <input 
+                    id="audit-url"
                     type="url"
                     required
                     placeholder={`https://www.${formData.platform.toLowerCase()}.com/username`}
@@ -211,7 +212,7 @@ export default function Audit() {
 
               {/* Data Method */}
               <div className="space-y-4">
-                <label className="text-sm font-bold text-slate-700 uppercase tracking-wider">3. Choose Data Method</label>
+                <span className="text-sm font-bold text-slate-700 uppercase tracking-wider block">3. Choose Data Method</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <button
                     type="button"
@@ -271,8 +272,9 @@ export default function Audit() {
                     className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100"
                   >
                     <div className="space-y-2">
-                      <label className="text-sm font-bold text-slate-700">Handle / Username</label>
+                      <label htmlFor="audit-handle" className="text-sm font-bold text-slate-700">Handle / Username</label>
                       <input 
+                        id="audit-handle"
                         type="text"
                         required
                         placeholder="username"
@@ -282,8 +284,9 @@ export default function Audit() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-bold text-slate-700">Followers</label>
+                      <label htmlFor="audit-followers" className="text-sm font-bold text-slate-700">Followers</label>
                       <input 
+                        id="audit-followers"
                         type="number"
                         required
                         placeholder="e.g. 12500"
@@ -293,16 +296,18 @@ export default function Audit() {
                       />
                     </div>
                     <div className="md:col-span-2 space-y-2">
-                      <label className="text-sm font-bold text-slate-700">Current Bio</label>
+                      <label htmlFor="audit-bio" className="text-sm font-bold text-slate-700">Current Bio</label>
                       <textarea 
+                        id="audit-bio"
                         className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all h-24 resize-none"
                         value={formData.bio}
                         onChange={(e) => setFormData({...formData, bio: e.target.value})}
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-bold text-slate-700">Avg. Likes</label>
+                      <label htmlFor="audit-likes" className="text-sm font-bold text-slate-700">Avg. Likes</label>
                       <input 
+                        id="audit-likes"
                         type="number"
                         className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                         value={formData.avgLikes}
@@ -310,8 +315,9 @@ export default function Audit() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-bold text-slate-700">Avg. Comments</label>
+                      <label htmlFor="audit-comments" className="text-sm font-bold text-slate-700">Avg. Comments</label>
                       <input 
+                        id="audit-comments"
                         type="number"
                         className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                         value={formData.avgComments}

@@ -56,9 +56,10 @@ async function proxyBetterAuth(c: AppContext, _next: Next) {
     });
 
     // Collect all Set-Cookie headers (multiple cookies = separate headers)
-    const getSetCookie = (res: Response): string[] =>
-      (res.headers as unknown as { getSetCookie?: () => string[] }).getSetCookie?.() ??
-      (res.headers.get('set-cookie') ? [res.headers.get('set-cookie') as string] : []);
+    const getSetCookie = (res: Response): string[] => {
+      const hs = res.headers as Headers & { getSetCookie?: () => string[] };
+      return hs.getSetCookie?.() ?? (res.headers.get('set-cookie') ? [res.headers.get('set-cookie') as string] : []);
+    };
     const setCookies = getSetCookie(response);
 
     // App isolation check paths

@@ -188,6 +188,7 @@ export default function Reports() {
                       disabled={rescans.has(String(report.profile.id))}
                       className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all disabled:opacity-50"
                       title="Re-scan"
+                      aria-label="Re-scan"
                     >
                       {rescans.has(String(report.profile.id)) ? <Loader2 size={18} className="animate-spin" /> : <RefreshCw size={18} />}
                     </button>
@@ -196,6 +197,7 @@ export default function Reports() {
                       disabled={downloading === String(report.profile.id)}
                       className="p-2 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-all disabled:opacity-50"
                       title="Download PDF"
+                      aria-label="Download PDF"
                     >
                       {downloading === String(report.profile.id) ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
                     </button>
@@ -203,6 +205,7 @@ export default function Reports() {
                       onClick={() => navigate(`/audit?profileId=${report.profile.id}`)}
                       className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-all"
                       title="View Online"
+                      aria-label="View Online"
                     >
                       <ExternalLink size={18} />
                     </button>
@@ -223,21 +226,21 @@ export default function Reports() {
         {profiles.length > 0 && (
           <div className="flex gap-3 items-end">
             <div className="space-y-1 flex-1">
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Profile</label>
-              <select value={selProfile} onChange={e => setSelProfile(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+              <label htmlFor="scan-profile" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Profile</label>
+              <select id="scan-profile" value={selProfile} onChange={e => setSelProfile(e.target.value)} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
                 <option value="">Select profile...</option>
                 {profiles.map(p => <option key={p.id} value={p.id}>@{p.handle} ({p.platform})</option>)}
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Frequency</label>
-              <select value={selFreq} onChange={e => setSelFreq(e.target.value)} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
+              <label htmlFor="scan-frequency" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Frequency</label>
+              <select id="scan-frequency" value={selFreq} onChange={e => setSelFreq(e.target.value)} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none">
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
                 <option value="monthly">Monthly</option>
               </select>
             </div>
-            <button onClick={addScan} disabled={!selProfile} className="p-2.5 bg-amber-600 text-white rounded-xl hover:bg-amber-700 disabled:opacity-50 transition-all"><Plus size={20} /></button>
+            <button onClick={addScan} disabled={!selProfile} aria-label="Add scheduled scan" className="p-2.5 bg-amber-600 text-white rounded-xl hover:bg-amber-700 disabled:opacity-50 transition-all"><Plus size={20} /></button>
           </div>
         )}
 

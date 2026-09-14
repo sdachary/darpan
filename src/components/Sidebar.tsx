@@ -42,7 +42,8 @@ export default function Sidebar() {
     <>
       {/* Overlay for mobile */}
       {isOpen && (
-        <div 
+        <button 
+          aria-label="Close menu"
           className="fixed inset-0 bg-slate-900/50 z-30 lg:hidden backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
         />
