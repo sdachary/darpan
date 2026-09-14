@@ -1,6 +1,19 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+function BulletList({ items, className = '' }: { items: string[]; className?: string }) {
+  return (
+    <ul className={`space-y-2 text-slate-600 ${className}`}>
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <span className="text-amber-600 mt-1.5 shrink-0">•</span>
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Security() {
   return (
     <div className="min-h-screen bg-white">
@@ -35,19 +48,12 @@ export default function Security() {
             </p>
 
             <h3 className="text-lg font-bold text-slate-900 mb-2">What to include:</h3>
-            <ul className="space-y-2 text-slate-600 mb-4">
-              {[
-                'Description of the vulnerability',
-                'Steps to reproduce',
-                'Affected versions',
-                'Any potential impact',
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-1.5 shrink-0">•</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <BulletList className="mb-4" items={[
+              'Description of the vulnerability',
+              'Steps to reproduce',
+              'Affected versions',
+              'Any potential impact',
+            ]} />
 
             <h3 className="text-lg font-bold text-slate-900 mb-2">Response timeline:</h3>
             <ul className="space-y-2 text-slate-600">
@@ -66,22 +72,15 @@ export default function Security() {
 
           <section>
             <h2 className="text-2xl font-bold text-slate-900 mb-3">Security Practices</h2>
-            <ul className="space-y-2 text-slate-600">
-              {[
-                'All traffic encrypted with TLS 1.3',
-                'Authentication via Supabase with PKCE flow',
-                'Row-Level Security (RLS) enforces data isolation',
-                'Rate limiting on auth and API endpoints',
-                'Regular dependency updates',
-                'Content Security Policy headers enforced',
-                'No hardcoded secrets in client-side code',
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="text-amber-600 mt-1.5 shrink-0">•</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <BulletList items={[
+              'All traffic encrypted with TLS 1.3',
+              'Authentication via Supabase with PKCE flow',
+              'Row-Level Security (RLS) enforces data isolation',
+              'Rate limiting on auth and API endpoints',
+              'Regular dependency updates',
+              'Content Security Policy headers enforced',
+              'No hardcoded secrets in client-side code',
+            ]} />
           </section>
 
           <section>

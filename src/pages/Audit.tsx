@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { apiFetch } from '../lib/apiClient';
+import DataMethodButton from '../components/DataMethodButton';
 import ReportContent from '../components/ReportContent';
 
 export interface AuditData {
@@ -214,51 +215,27 @@ export default function Audit() {
               <div className="space-y-4">
                 <span className="text-sm font-bold text-slate-700 uppercase tracking-wider block">3. Choose Data Method</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <button
-                    type="button"
+                  <DataMethodButton
+                    icon={<Zap className="text-amber-500" size={20} />}
+                    title="OAuth Login"
+                    subtitle="Fast & Secure (API)"
+                    active={formData.dataMethod === 'oauth'}
                     onClick={() => setFormData({ ...formData, dataMethod: 'oauth' })}
-                    className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${
-                      formData.dataMethod === 'oauth' 
-                        ? 'border-amber-600 bg-amber-50/50' 
-                        : 'border-slate-100 hover:border-slate-200'
-                    }`}
-                  >
-                    <Zap className="text-amber-500" size={20} />
-                    <div className="text-left">
-                      <p className="text-sm font-bold text-slate-900">OAuth Login</p>
-                      <p className="text-[10px] text-slate-500">Fast & Secure (API)</p>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <DataMethodButton
+                    icon={<Upload className="text-amber-600" size={20} />}
+                    title="Upload CSV"
+                    subtitle="Insights Export"
+                    active={formData.dataMethod === 'csv'}
                     onClick={() => setFormData({ ...formData, dataMethod: 'csv' })}
-                    className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${
-                      formData.dataMethod === 'csv' 
-                        ? 'border-amber-600 bg-amber-50/50' 
-                        : 'border-slate-100 hover:border-slate-200'
-                    }`}
-                  >
-                    <Upload className="text-amber-600" size={20} />
-                    <div className="text-left">
-                      <p className="text-sm font-bold text-slate-900">Upload CSV</p>
-                      <p className="text-[10px] text-slate-500">Insights Export</p>
-                    </div>
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <DataMethodButton
+                    icon={<FileText className="text-emerald-600" size={20} />}
+                    title="Manual Entry"
+                    subtitle="Fill form fields"
+                    active={formData.dataMethod === 'manual'}
                     onClick={() => setFormData({ ...formData, dataMethod: 'manual' })}
-                    className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${
-                      formData.dataMethod === 'manual' 
-                        ? 'border-amber-600 bg-amber-50/50' 
-                        : 'border-slate-100 hover:border-slate-200'
-                    }`}
-                  >
-                    <FileText className="text-emerald-600" size={20} />
-                    <div className="text-left">
-                      <p className="text-sm font-bold text-slate-900">Manual Entry</p>
-                      <p className="text-[10px] text-slate-500">Fill form fields</p>
-                    </div>
-                  </button>
+                  />
                 </div>
               </div>
 

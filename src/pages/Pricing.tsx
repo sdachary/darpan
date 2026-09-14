@@ -43,7 +43,7 @@ export default function Pricing() {
         body: JSON.stringify({ priceId: 'price_mock_' + planName.toLowerCase() }),
       });
       if (data.url) {
-        window.location.href = data.url;
+        window.location.assign(data.url);
       } else {
         alert('Stripe is not configured. This is a demo.');
       }

@@ -75,7 +75,7 @@ export default function Reports() {
     }
   }, []);
 
-  React.useEffect(() => { loadReports(); }, []);
+  React.useEffect(() => { loadReports(); }, [loadReports]);
 
   const addScan = async () => {
     if (!selProfile) return;
