@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-white">
+    <main id="main-content" className="min-h-screen bg-white">
       {/* Nav */}
       <nav className="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
         <div className="flex items-center gap-2 text-amber-600 font-bold text-xl">
@@ -136,6 +136,6 @@ export default function Landing() {
           © 2026 Social Media Manager AI. All rights reserved.
         </div>
       </footer>
-    </div>
+    </main>
   );
 }

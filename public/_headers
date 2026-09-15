@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com https://js.stripe.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://picsum.photos https://i.pravatar.cc https://lh3.googleusercontent.com; frame-src https://accounts.google.com https://js.stripe.com; connect-src 'self' https://darpan-worker.*.workers.dev https://generativelanguage.googleapis.com https://api.stripe.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com https://js.stripe.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://picsum.photos https://i.pravatar.cc https://lh3.googleusercontent.com; frame-src https://accounts.google.com https://js.stripe.com; connect-src 'self' https://*.workers.dev https://generativelanguage.googleapis.com https://api.stripe.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   X-XSS-Protection: 1; mode=block

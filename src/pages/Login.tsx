@@ -80,7 +80,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+    <main id="main-content" className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -225,6 +225,6 @@ export default function Login() {
           </>)}
         </div>
       </motion.div>
-    </div>
+    </main>
   );
 }
