@@ -56,12 +56,11 @@ Runtime secrets (set per worker):
 
 ```bash
 cd worker
-wrangler secret put GEMINI_API_KEY       # required — Gemini
-wrangler secret put GOOGLE_CLIENT_ID     # Google OAuth
-wrangler secret put GOOGLE_CLIENT_SECRET # Google OAuth
-wrangler secret put STRIPE_SECRET_KEY    # optional — payments
-wrangler secret put JWT_SECRET           # required — legacy JWT signing
+wrangler secret put GEMINI_API_KEY       # Gemini — not set in production today (AI audits return CONFIG_ERROR)
+wrangler secret put STRIPE_SECRET_KEY    # payments — not set in production today (checkout returns CONFIG_ERROR)
 ```
+
+Nothing else is needed: authentication and reset emails run on the shared Better-Auth backend, which is where its own mail settings live.
 
 `BETTER_AUTH_URL`, `APP_URL`, and `ENVIRONMENT` are `[vars]` in `worker/wrangler.toml` (no secret needed).
 
@@ -74,7 +73,7 @@ GitHub Actions secrets (see `.github/workflows/deploy.yml`):
 
 ## Deploy
 
-Push to `main` triggers `.github/workflows/deploy.yml`: `npm ci` → gitleaks → lint → typecheck → test → `npm run build` (with `VITE_API_URL`) → `npm ci --prefix worker` → `wrangler deploy` (worker dir) → `wrangler pages deploy dist --project-name=darpan`.
+Push to `main` triggers `.github/workflows/deploy.yml`: `npm ci` → gitleaks → lint → typecheck → `npm run build` (with `VITE_API_URL`) → `npm ci --prefix worker` → `wrangler deploy` (worker dir) → `wrangler pages deploy dist --project-name=darpan`. There is no test step; the worker is not typechecked in CI (`cd worker && npx tsc --noEmit` is a manual check).
 
 Manual equivalents:
 
@@ -101,7 +100,7 @@ npx wrangler d1 backup restore social-blueprint-db <backup-id>
 ## Verifying a Deployment
 
 1. Open the Pages URL (`https://darpan.pages.dev`).
-2. Sign in with an email or Google account (Better-Auth).
+2. Sign in with your email and password (Better-Auth).
 3. Add a profile and run an AI audit to confirm end-to-end connectivity.
 4. Check `GET /api/v1/health` on the worker returns `{ data: { status: "ok" } }`; Swagger UI lives at `/api/docs`.
 
@@ -115,4 +114,6 @@ npx wrangler d1 backup restore social-blueprint-db <backup-id>
 
 **Gemini errors** — verify `GEMINI_API_KEY`: `cd worker && wrangler secret list`.
 
-**Sign-in with Google fails** — ensure `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set and the authorized redirect URI ends with `/api/v1/auth/google/callback`.
+**`403 Cross-origin request rejected` on a POST** — the browser sent an `Origin` other than `APP_URL`. Expected for cross-site callers; `APP_URL` (worker var) must match the deployed frontend origin exactly.
+
+**Password reset email never arrives** — Better-Auth sends it (`/opt/better-auth/auth.mjs` on `oradb`); check its logs for `Failed to send reset email`. The worker itself sends nothing.

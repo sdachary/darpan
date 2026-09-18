@@ -3,9 +3,8 @@ import { swaggerUI } from '@hono/swagger-ui';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { z } from 'zod';
-import { generalRateLimit, authMiddleware, proxyBetterAuth } from './middleware';
+import { generalRateLimit, authMiddleware, originGuard, proxyBetterAuth } from './middleware';
 import type { Env, Variables } from './types';
-import authRoutes from './handlers/auth';
 import profilesRoutes from './handlers/profiles';
 import auditsRoutes from './handlers/audits';
 import aiRoutes from './handlers/ai';
@@ -34,6 +33,9 @@ app.use('*', async (c, next) => {
     credentials: true,
   })(c, next);
 });
+
+// CSRF: reject state-changing requests that come from another origin
+app.use('*', originGuard);
 
 // Remove X-Powered-By header
 app.use('*', async (c, next) => {
@@ -69,7 +71,6 @@ app.get('/api/docs', swaggerUI({ url: '/api/v1/openapi.json' }));
 
 // Route handlers
 v1.route('/', miscRoutes);
-v1.route('/', authRoutes);
 v1.route('/', profilesRoutes);
 v1.route('/', auditsRoutes);
 v1.route('/', aiRoutes);

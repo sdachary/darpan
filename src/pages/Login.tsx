@@ -1,9 +1,8 @@
 import React from 'react';
-import { Target, Mail, Lock, Globe, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Target, Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { login, register, loginWithGoogle } from '../lib/auth';
-import { apiUrl } from '../config';
+import { login, register, forgotPassword } from '../lib/auth';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -14,19 +13,15 @@ export default function Login() {
   const [isForgot, setIsForgot] = React.useState(false);
   const [forgotEmail, setForgotEmail] = React.useState('');
   const [forgotSent, setForgotSent] = React.useState(false);
+  const [website, setWebsite] = React.useState('');
 
   const handleForgot = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/api/v1/auth/forgot-password'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: forgotEmail }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Failed to send reset link');
+      const formData = new FormData(e.currentTarget);
+      await forgotPassword(forgotEmail, (formData.get('website') as string) || '');
       setForgotSent(true);
     } catch (err) {
       setError((err as Error).message);
@@ -46,35 +41,14 @@ export default function Login() {
 
     try {
       if (isLogin) {
-        await login(email, password);
+        await login(email, password, website);
       } else {
-        await register(email, password);
+        await register(email, password, website);
       }
       navigate('/');
     } catch (err) {
       setError((err as Error).message);
     } finally {
-      setLoading(false);
-    }
-  };
-
-  React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-    if (token) {
-      localStorage.setItem('authToken', token);
-      localStorage.setItem('isAuthenticated', 'true');
-      navigate('/');
-    }
-  }, [navigate]);
-
-  const handleGoogleLogin = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      await loginWithGoogle();
-    } catch (err) {
-      setError((err as Error).message);
       setLoading(false);
     }
   };
@@ -113,9 +87,19 @@ export default function Login() {
 
           {isForgot ? (
             <form onSubmit={handleForgot} className="space-y-4">
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={e => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute -left-[9999px] w-px h-px opacity-0"
+              />
               {forgotSent ? (
                 <div className="p-4 bg-green-50 border border-green-100 text-green-600 text-sm rounded-xl font-medium">
-                  Reset link sent! Check your inbox. <button type="button" onClick={() => { setIsForgot(false); setForgotSent(false); }} className="font-bold underline ml-1">Back to login</button>
+                  If an account exists for that address, a reset link is on its way. <button type="button" onClick={() => { setIsForgot(false); setForgotSent(false); }} className="font-bold underline ml-1">Back to login</button>
                 </div>
               ) : (
                 <>
@@ -133,6 +117,16 @@ export default function Login() {
           ) : (
           <>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={e => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute -left-[9999px] w-px h-px opacity-0"
+            />
             <div className="space-y-2">
               <label htmlFor="login-email" className="text-sm font-bold text-slate-700">Email Address</label>
               <div className="relative">
@@ -191,25 +185,6 @@ export default function Login() {
               )}
             </button>
           </form>
-
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-100"></div>
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-4 text-slate-400 font-bold tracking-widest">Or continue with</span>
-            </div>
-          </div>
-
-          <button 
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            className="w-full py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold flex items-center justify-center gap-3 hover:bg-slate-50 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            <Globe size={20} />
-            Google Account
-          </button>
 
           {!isForgot && (
           <p className="text-center text-sm text-slate-500 mt-8">

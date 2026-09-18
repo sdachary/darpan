@@ -7,7 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import CookieConsent from './components/CookieConsent';
-import { isAuthenticated, hasSession } from './lib/auth';
+import { hasSession } from './lib/auth';
 
 const Audit = React.lazy(() => import('./pages/Audit'));
 const Pricing = React.lazy(() => import('./pages/Pricing'));
@@ -29,9 +29,7 @@ export default function App() {
 
   React.useEffect(() => {
     const checkAuth = async () => {
-      const legacyToken = isAuthenticated();
-      const session = legacyToken ? true : await hasSession();
-      setIsAuth(session);
+      setIsAuth(await hasSession());
     };
     checkAuth();
   }, []);

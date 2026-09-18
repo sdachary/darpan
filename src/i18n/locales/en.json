@@ -71,7 +71,6 @@
     "register": "Register",
     "email": "Email",
     "password": "Password",
-    "loginWithGoogle": "Continue with Google",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "welcomeBack": "Welcome back! Sign in to continue.",

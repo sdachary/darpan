@@ -1,11 +1,11 @@
 import { apiUrl } from '../config';
 
-export async function login(email: string, password: string) {
+export async function login(email: string, password: string, website = '') {
   const response = await fetch(apiUrl('/auth/v2/sign-in/email'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ email, password, app: 'darpan' }),
+    body: JSON.stringify({ email, password, app: 'darpan', website }),
   });
 
   if (!response.ok) {
@@ -18,12 +18,12 @@ export async function login(email: string, password: string) {
   return data.user || data.data?.user;
 }
 
-export async function register(email: string, password: string) {
+export async function register(email: string, password: string, website = '') {
   const response = await fetch(apiUrl('/auth/v2/sign-up/email'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ email, password, app: 'darpan' }),
+    body: JSON.stringify({ email, password, app: 'darpan', website }),
   });
 
   if (!response.ok) {
@@ -36,8 +36,29 @@ export async function register(email: string, password: string) {
   return data.user || data.data?.user;
 }
 
-export function getAuthToken(): string | null {
-  return localStorage.getItem('authToken');
+// Always resolves: the auth server answers identically for known and unknown
+// addresses, and the caller shows one generic message either way.
+export async function forgotPassword(email: string, website = '') {
+  await fetch(apiUrl('/auth/v2/request-password-reset'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, website }),
+  });
+}
+
+export async function resetPassword(token: string, password: string) {
+  const response = await fetch(apiUrl('/auth/v2/reset-password'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ token, newPassword: password }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.error?.message || error?.message || 'Failed to reset password');
+  }
 }
 
 export async function logout() {
@@ -50,13 +71,7 @@ export async function logout() {
   } catch {
     // Ignore sign-out errors
   }
-  localStorage.removeItem('authToken');
-  localStorage.setItem('isAuthenticated', 'false');
   window.location.href = '/login';
-}
-
-export function isAuthenticated(): boolean {
-  return !!getAuthToken();
 }
 
 export async function hasSession(): Promise<boolean> {
@@ -72,14 +87,4 @@ export async function hasSession(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export async function loginWithGoogle() {
-  const response = await fetch(apiUrl('/api/v1/auth/google/url'));
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || 'Failed to initialize Google login');
-  }
-  const { url } = await response.json();
-  window.location.href = url;
 }

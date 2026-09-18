@@ -10,8 +10,6 @@ miscRoutes.get('/openapi.json', (c) => {
     servers: [{ url: '/api/v1' }],
     paths: {
       '/health': { get: { summary: 'Health check', responses: { '200': { description: 'OK' } } } },
-      '/auth/login': { post: { summary: 'Login', responses: { '200': { description: 'Success' } } } },
-      '/auth/register': { post: { summary: 'Register', responses: { '201': { description: 'Created' } } } },
       '/profiles': { 
         get: { summary: 'Get profiles (paginated)', responses: { '200': { description: 'Success' } } },
         post: { summary: 'Create profile', responses: { '201': { description: 'Created' } } }

@@ -15,14 +15,15 @@ All API routes are served under `/api/v1`. An OpenAPI spec is at `GET /api/v1/op
 
 ## Authentication
 
-Two channels are supported:
+One channel: **Better-Auth session**. Calls to `/auth/v2/*` (sign-in/email, sign-up/email, request-password-reset, reset-password, session, verify, sign-out) are proxied to the shared Better-Auth backend. The worker validates the `better-auth.session_token` cookie and enforces app isolation (`user.app === 'darpan'`). Password reset links are emailed by Better-Auth; no link is ever returned in a response.
 
-1. **Better-Auth session (primary, used by the frontend)** — calls to `/auth/v2/*` (sign-in/email, sign-up/email, session, verify, sign-out) are proxied to the shared Better-Auth backend. The worker validates the `better-auth.session_token` cookie and enforces app isolation (`user.app === 'darpan'`).
-2. **Legacy token** — `/api/v1/*` endpoints also accept `Authorization: Bearer <jwt>` or the `darpan_token` cookie, issued by `/api/v1/auth/login` / `/api/v1/auth/register` (JWT, HS256, 24h expiry).
+## CSRF and bots
+
+- State-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) from a browser must carry `Origin: <APP_URL>`; anything else gets `403`. Requests without an `Origin` header (curl, server-to-server) are allowed through — they carry no ambient cookie authority.
+- `/auth/v2/sign-in/email`, `/auth/v2/sign-up/email` and `/auth/v2/request-password-reset` accept a hidden `website` field. A filled value is treated as a bot: the request is dropped and answered with a fake success payload.
 
 ## Rate Limits
-- Auth endpoints: **5 requests / 15 minutes per IP** (`RATE_LIMIT_EXCEEDED`).
-- All other endpoints: **100 requests / minute per IP**.
+- All endpoints: **100 requests / minute per IP** (`RATE_LIMIT_EXCEEDED`). Better-Auth applies its own stricter limits on the auth routes it serves.
 
 ## Public Endpoints
 
@@ -30,38 +31,7 @@ Two channels are supported:
 `GET /api/v1/health`
 Returns `{ "data": { "status": "ok" } }`.
 
-### 2. Google OAuth URL
-`GET /api/v1/auth/google/url`
-Returns the Google OAuth consent URL (`{ data: { url } }`). Requires `GOOGLE_CLIENT_ID`.
-
-### 3. Google OAuth Callback
-`GET /api/v1/auth/google/callback?code=...`
-Exchanges the code, creates/links the user, sets the `darpan_token` cookie, and redirects to `<APP_URL>/login?token=...`.
-
-### 4. Login
-`POST /api/v1/auth/login`
-**Rate limited:** 5 attempts per 15 mins.
-**Body:**
-```json
-{ "email": "user@example.com", "password": "Password123!" }
-```
-Password rules: ≥ 12 chars, upper + lower + digit + special (`!@#$%^&*`). Sets an HttpOnly `darpan_token` cookie; returns `{ data: { token, user } }`.
-
-### 5. Register
-`POST /api/v1/auth/register`
-Same body as login; returns `201` on success, `409` if the email is already registered.
-
-### 6. Forgot Password
-`POST /api/v1/auth/forgot-password`
-**Body:** `{ "email": "..." }`
-Returns a generated `resetLink` (tokenized link).
-
-### 7. Reset Password
-`POST /api/v1/auth/reset-password`
-**Body:** `{ "token": "...", "password": "..." }`
-Token is validated (15 min expiry); password follows the same rules as above.
-
-### 8. DPO Information
+### 2. DPO Information
 `GET /api/v1/privacy/dpo`
 Public contact info for the Data Protection Officer (DPDP Act 2023).
 

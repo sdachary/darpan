@@ -6,8 +6,8 @@ AI-powered social media audit and content strategy platform. Run a full profile 
 
 ### Sign In
 1. Open the app URL and click **Get Started**.
-2. Sign in with **Google** or register with your **email and password** (shared Better-Auth; password must be at least 12 characters with upper/lowercase, a number, and a special character).
-3. Forgot your password? Use **Reset Password** on the login screen.
+2. Register or sign in with your **email and password** (shared Better-Auth; password must be at least 12 characters with upper/lowercase, a number, and a special character).
+3. Forgot your password? Use **Forgot?** on the login screen — we email you a reset link.
 4. Once signed in, you land on the **Dashboard**.
 5. Use the language switcher in the sidebar to toggle **English / हिन्दी**.
 

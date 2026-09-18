@@ -9,14 +9,11 @@
   },
   "dependencies": {
     "@hono/swagger-ui": "^0.6.1",
-    "bcryptjs": "^3.0.3",
     "hono": "^4.6.3",
-    "jose": "^6.2.2",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241022.0",
-    "@types/bcryptjs": "^3.0.0",
     "typescript": "~5.8.2",
     "wrangler": "^3.80.0"
   }

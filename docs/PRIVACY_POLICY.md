@@ -37,7 +37,7 @@ Each third-party service has its own privacy policy governing the use of your da
 ## 4. Data Storage & Security
 - Data is stored on Cloudflare D1 (SQLite-compatible, globally distributed via Cloudflare's network)
 - We implement encryption in transit (TLS 1.3) and at rest
-- Authentication is handled via JWT tokens with bcrypt password hashing
+- Authentication is handled by our shared Better-Auth service with hashed passwords and server-side session cookies
 - Backups are performed weekly via D1 export with 30-day retention
 - Rate limiting is in place to prevent abuse
 

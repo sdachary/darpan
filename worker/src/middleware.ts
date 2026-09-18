@@ -1,9 +1,24 @@
 import type { Next } from 'hono';
 import { checkKV } from './rate-limit';
-import { verifyToken } from './auth';
 import type { AppContext } from './types';
 
 const APP_NAME = 'darpan';
+const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+// CSRF guard. Session cookies are rewritten to SameSite=None because the SPA
+// (darpan.pages.dev) and this worker are different sites, so the browser will
+// happily attach them to a forged cross-site POST. Checking Origin is what
+// stops that. Requests without an Origin header (curl, server-to-server) pass
+// through — they carry no ambient cookie authority.
+export const originGuard = async (c: AppContext, next: Next) => {
+  if (SAFE_METHODS.includes(c.req.method)) return await next();
+
+  const origin = c.req.header('Origin');
+  if (origin && origin !== c.env.APP_URL) {
+    return c.json({ error: { code: 'FORBIDDEN', message: 'Cross-origin request rejected' } }, 403);
+  }
+  return await next();
+};
 
 export const generalRateLimit = async (c: AppContext, next: Next) => {
   const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
@@ -13,31 +28,6 @@ export const generalRateLimit = async (c: AppContext, next: Next) => {
   }
   await next();
 };
-
-export const rateLimitAuth = async (c: AppContext, next: Next) => {
-  const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
-  const allowed = await checkKV(c.env, `auth:${ip}`, 5, 900_000);
-  if (!allowed) {
-    return c.json({ error: { code: 'RATE_LIMIT_EXCEEDED', message: 'Too many auth attempts. Try again in 15 minutes.' } }, 429);
-  }
-  await next();
-};
-
-async function authByLegacyToken(c: AppContext): Promise<true | Response | null> {
-  const authHeader = c.req.header('Authorization');
-  const cookieToken = c.req.header('Cookie')?.split(';').find((p: string) => p.trim().startsWith('darpan_token='))?.split('=')[1];
-  const legacyToken = authHeader?.replace('Bearer ', '') || cookieToken;
-
-  if (!legacyToken) return null;
-
-  try {
-    const user = await verifyToken(legacyToken, c.env);
-    c.set('user', user);
-    return true;
-  } catch {
-    return null;
-  }
-}
 
 async function authBySessionCookie(c: AppContext): Promise<true | Response | null> {
   const cookieHeader = c.req.header('Cookie');
@@ -93,15 +83,11 @@ async function authBySessionCookie(c: AppContext): Promise<true | Response | nul
 }
 
 export const authMiddleware = async (c: AppContext, next: Next) => {
-  const publicPaths = ['/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/health', '/api/v1/auth/google/url', '/api/v1/auth/google/callback', '/api/v1/privacy/dpo', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password'];
+  const publicPaths = ['/api/v1/health', '/api/v1/privacy/dpo'];
   if (publicPaths.includes(c.req.path)) {
     await next();
     return;
   }
-
-  const legacy = await authByLegacyToken(c);
-  if (legacy === true) return await next();
-  if (legacy) return legacy;
 
   const session = await authBySessionCookie(c);
   if (session === true) return await next();
@@ -151,6 +137,10 @@ async function appIsolationResponse(c: AppContext, response: Response, setCookie
   return new Response(JSON.stringify(body), { status: response.status, headers });
 }
 
+// Bot honeypot: a hidden "website" field real users never fill in. Filled means
+// a bot; answer with the same shape it would get on success and forward nothing.
+const HONEYPOT_PATHS = ['/auth/v2/sign-in/email', '/auth/v2/sign-up/email', '/auth/v2/request-password-reset'];
+
 // Better-Auth proxy — /auth/v2/*
 export async function proxyBetterAuth(c: AppContext, _next: Next) {
   const reqPath = c.req.path;
@@ -166,11 +156,25 @@ export async function proxyBetterAuth(c: AppContext, _next: Next) {
   const forwardHeaders = new Headers(c.req.raw.headers);
   forwardHeaders.delete('host');
 
+  const rawBody = c.req.method === 'GET' || c.req.method === 'HEAD' ? null : await c.req.text();
+
+  if (rawBody && HONEYPOT_PATHS.includes(reqPath)) {
+    try {
+      const parsed = JSON.parse(rawBody) as { website?: unknown };
+      if (typeof parsed.website === 'string' && parsed.website.trim() !== '') {
+        console.log(JSON.stringify({ action: 'honeypot', path: reqPath }));
+        return c.json(reqPath === '/auth/v2/request-password-reset' ? { status: true } : { user: null, session: null, token: null });
+      }
+    } catch {
+      // Not JSON — let the auth server produce the real error.
+    }
+  }
+
   try {
     const response = await fetch(targetUrl, {
       method: c.req.method,
       headers: forwardHeaders,
-      body: c.req.method === 'GET' || c.req.method === 'HEAD' ? null : await c.req.raw.arrayBuffer(),
+      body: rawBody,
       redirect: 'follow',
     });
 

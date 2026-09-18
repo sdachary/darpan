@@ -49,7 +49,7 @@ export default function Guide() {
             <h3 className="text-lg font-bold text-slate-900 mb-2">Sign In</h3>
             <ol className="space-y-2 text-slate-600 list-decimal list-inside mb-6">
               <li>Navigate to the app URL and click <strong>Sign In</strong></li>
-              <li>Use your email or Google account to authenticate</li>
+              <li>Use your email and password to authenticate</li>
               <li>Once signed in, you'll land on the <strong>Dashboard</strong></li>
             </ol>
 

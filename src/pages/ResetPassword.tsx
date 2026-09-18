@@ -2,7 +2,7 @@ import React from 'react';
 import { Target, Lock, Loader2, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { apiUrl } from '../config';
+import { resetPassword } from '../lib/auth';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -42,13 +42,7 @@ export default function ResetPassword() {
 
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/api/v1/auth/reset-password'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Failed to reset password');
+      await resetPassword(token, password);
       setSuccess(true);
       setTimeout(() => navigate('/login'), 3000);
     } catch (err) {
