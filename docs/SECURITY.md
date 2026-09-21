@@ -34,7 +34,7 @@ We take security seriously. If you discover a security vulnerability, please rep
 - No hardcoded secrets in client-side code
 
 ## Known limitations
-- `BETTER_AUTH_URL` is still plain HTTP (`http://acharylab.140.245.227.176.nip.io`): the host serves no TLS listener yet. Blocked on the `vayalabs.in` migration, which will terminate TLS and make `https://api.vayalabs.in` the auth origin. Until then, auth traffic leaves Cloudflare's edge over cleartext for the last hop.
+- Plain-HTTP nip.io auth origin retired 2026-09-21: `BETTER_AUTH_URL` is now `https://api.vayalabs.in` (Caddy TLS on oradb, domain-migration card Done). Worker-side auth traffic is TLS end-to-end.
 
 ## Bug Bounty
 We do not currently offer a bug bounty program.
