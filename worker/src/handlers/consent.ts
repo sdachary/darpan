@@ -23,6 +23,7 @@ consentRoutes.post('/consent', async (c) => {
       'UPDATE consent_records SET granted = 0, revoked_at = CURRENT_TIMESTAMP WHERE user_id = ? AND feature = ?'
     ).bind(user.userId, feature).run();
   }
+  console.log(JSON.stringify({ action: granted ? 'consent_granted' : 'consent_revoked', userId: user.userId, feature }));
 
   return c.json({ data: { feature, granted } });
 });
