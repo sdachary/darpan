@@ -14,21 +14,17 @@ export const originGuard = async (c: AppContext, next: Next) => {
   if (SAFE_METHODS.includes(c.req.method)) return await next();
 
   const origin = c.req.header('Origin');
-  // Transition: accept both the canonical host and the legacy pages.dev host.
-  // Remove APP_URL_LEGACY when pages.dev is decommissioned.
-  const allowed = [c.env.APP_URL, c.env.APP_URL_LEGACY].filter(Boolean);
-  if (origin && !allowed.includes(origin)) {
+  if (origin && origin !== c.env.APP_URL) {
     return c.json({ error: { code: 'FORBIDDEN', message: 'Cross-origin request rejected' } }, 403);
   }
   return await next();
 };
 
-// Echo the request origin for CORS, but only when it is allow-listed —
-// never reflect an arbitrary Origin.
+// Echo the request origin for CORS, but only when it matches the canonical
+// app URL — never reflect an arbitrary Origin.
 function corsOrigin(c: AppContext): string {
   const origin = c.req.header('Origin');
-  const allowed = [c.env.APP_URL, c.env.APP_URL_LEGACY].filter(Boolean);
-  if (origin && allowed.includes(origin)) return origin;
+  if (origin && origin === c.env.APP_URL) return origin;
   return c.env.APP_URL;
 }
 
