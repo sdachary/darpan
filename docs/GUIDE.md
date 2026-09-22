@@ -99,7 +99,7 @@ npx wrangler d1 backup restore social-blueprint-db <backup-id>
 
 ## Verifying a Deployment
 
-1. Open the Pages URL (`https://darpan.pages.dev`).
+1. Open the Pages URL (`https://darpan.vayalabs.in`).
 2. Sign in with your email and password (Better-Auth).
 3. Add a profile and run an AI audit to confirm end-to-end connectivity.
 4. Check `GET /api/v1/health` on the worker returns `{ data: { status: "ok" } }`; Swagger UI lives at `/api/docs`.

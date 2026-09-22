@@ -6,7 +6,7 @@ const APP_NAME = 'darpan';
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 // CSRF guard. Session cookies are rewritten to SameSite=None because the SPA
-// (darpan.pages.dev) and this worker are different sites, so the browser will
+// (darpan.vayalabs.in) and this worker are different sites, so the browser will
 // happily attach them to a forged cross-site POST. Checking Origin is what
 // stops that. Requests without an Origin header (curl, server-to-server) pass
 // through — they carry no ambient cookie authority.

@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://darpan.pages.dev/</loc>
+    <loc>https://darpan.vayalabs.in/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/login</loc>
+    <loc>https://darpan.vayalabs.in/login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/terms</loc>
+    <loc>https://darpan.vayalabs.in/terms</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/privacy</loc>
+    <loc>https://darpan.vayalabs.in/privacy</loc>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/guide</loc>
+    <loc>https://darpan.vayalabs.in/guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/security</loc>
+    <loc>https://darpan.vayalabs.in/security</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/dpo</loc>
+    <loc>https://darpan.vayalabs.in/dpo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://darpan.pages.dev/reset-password</loc>
+    <loc>https://darpan.vayalabs.in/reset-password</loc>
     <changefreq>monthly</changefreq>
     <priority>0.2</priority>
   </url>
