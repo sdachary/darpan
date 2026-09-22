@@ -15,6 +15,14 @@ billingRoutes.post('/create-checkout-session', async (c) => {
 
   const body = await c.req.json();
   const { priceId } = checkoutSchema.parse(body);
+
+  // Allowlist: never mint a checkout for an arbitrary client-supplied price.
+  // Provision via STRIPE_PRICE_IDS env (comma-separated); empty denies all.
+  const allowed = (c.env.STRIPE_PRICE_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!allowed.includes(priceId)) {
+    return c.json({ error: { code: 'FORBIDDEN', message: 'Unknown price. Billing is not configured yet.' } }, 403);
+  }
+
   const appUrl = c.env.APP_URL || 'http://localhost:5173';
 
   const params = new URLSearchParams({

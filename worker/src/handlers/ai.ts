@@ -3,10 +3,9 @@ import { z } from 'zod';
 import type { AppContext } from '../types';
 
 const analyzeSchema = z.object({
-  prompt: z.string().optional(),
-  systemInstruction: z.string().optional(),
-  platform: z.string().optional(),
-  handle: z.string().optional(),
+  prompt: z.string().max(4000).optional(),
+  platform: z.string().max(40).optional(),
+  handle: z.string().max(40).optional(),
   stats: z.any().optional(),
 });
 
@@ -15,8 +14,9 @@ const aiRoutes = new Hono<{ Bindings: AppContext['env']; Variables: { user: { us
 aiRoutes.post('/ai/analyze', async (c) => {
   const body = await c.req.json();
   const parsed = analyzeSchema.parse(body);
-  const prompt = parsed.prompt || `Analyze the social media presence of ${parsed.platform || 'unknown'} account @${parsed.handle || 'unknown'}. Profile data: ${JSON.stringify(parsed.stats || {})}. Provide a detailed audit covering follower engagement, content quality, posting consistency, brand alignment, growth opportunities, and actionable recommendations. Format the response as JSON with these sections: overview, engagement_metrics, content_quality, posting_consistency, brand_alignment, growth_opportunities, recommendations, moodboard, hashtags, keywords.`;
-  const systemInstruction = parsed.systemInstruction || 'You are a social media audit expert. Analyze the provided profile data and return a structured JSON audit.';
+  const prompt = parsed.prompt || `Analyze the social media presence of ${parsed.platform || 'unknown'} account @${parsed.handle || 'unknown'}. Profile data: ${JSON.stringify(parsed.stats || {}).slice(0, 4000)}. Provide a detailed audit covering follower engagement, content quality, posting consistency, brand alignment, growth opportunities, and actionable recommendations. Format the response as JSON with these sections: overview, engagement_metrics, content_quality, posting_consistency, brand_alignment, growth_opportunities, recommendations, moodboard, hashtags, keywords.`;
+  // Server-side instruction only — clients cannot override it (prompt-injection surface).
+  const systemInstruction = 'You are a social media audit expert. Analyze the provided profile data and return a structured JSON audit.';
   const apiKey = c.env.GEMINI_API_KEY;
 
   if (!apiKey) {

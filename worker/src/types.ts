@@ -8,6 +8,9 @@ export interface Env {
   APP_URL: string;
   BETTER_AUTH_URL: string;
   ENVIRONMENT: string;
+  // Comma-separated Stripe price IDs allowed for checkout. Empty = deny all
+  // (fail closed until real prices are provisioned).
+  STRIPE_PRICE_IDS?: string;
 }
 
 export type Variables = {
