@@ -15,7 +15,7 @@ id = "5e6d0b13f43f4a86adcf5945c9083ad1"
 
 [vars]
 BETTER_AUTH_URL = "https://api.vayalabs.in"
-APP_URL = "https://darpan.pages.dev"
+APP_URL = "https://darpan.vayalabs.in"
 ENVIRONMENT = "production"
 
 [triggers]
