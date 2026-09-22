@@ -6,6 +6,7 @@ export interface Env {
   GEMINI_API_KEY: string;
   STRIPE_SECRET_KEY: string;
   APP_URL: string;
+  APP_URL_LEGACY?: string; // transition only: remove when pages.dev is decommissioned
   BETTER_AUTH_URL: string;
   ENVIRONMENT: string;
 }

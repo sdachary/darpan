@@ -14,11 +14,23 @@ export const originGuard = async (c: AppContext, next: Next) => {
   if (SAFE_METHODS.includes(c.req.method)) return await next();
 
   const origin = c.req.header('Origin');
-  if (origin && origin !== c.env.APP_URL) {
+  // Transition: accept both the canonical host and the legacy pages.dev host.
+  // Remove APP_URL_LEGACY when pages.dev is decommissioned.
+  const allowed = [c.env.APP_URL, c.env.APP_URL_LEGACY].filter(Boolean);
+  if (origin && !allowed.includes(origin)) {
     return c.json({ error: { code: 'FORBIDDEN', message: 'Cross-origin request rejected' } }, 403);
   }
   return await next();
 };
+
+// Echo the request origin for CORS, but only when it is allow-listed —
+// never reflect an arbitrary Origin.
+function corsOrigin(c: AppContext): string {
+  const origin = c.req.header('Origin');
+  const allowed = [c.env.APP_URL, c.env.APP_URL_LEGACY].filter(Boolean);
+  if (origin && allowed.includes(origin)) return origin;
+  return c.env.APP_URL;
+}
 
 export const generalRateLimit = async (c: AppContext, next: Next) => {
   const ip = c.req.raw.headers.get('cf-connecting-ip') || 'unknown';
@@ -130,7 +142,7 @@ async function appIsolationResponse(c: AppContext, response: Response, setCookie
 
   const headers = new Headers();
   headers.set('Content-Type', 'application/json');
-  headers.set('Access-Control-Allow-Origin', c.env.APP_URL);
+  headers.set('Access-Control-Allow-Origin', corsOrigin(c));
   headers.set('Vary', 'Origin');
   rewriteCookies(headers, setCookies);
 
@@ -188,7 +200,7 @@ export async function proxyBetterAuth(c: AppContext, _next: Next) {
 
     const headers = new Headers(response.headers);
     headers.delete('set-cookie');
-    headers.set('Access-Control-Allow-Origin', c.env.APP_URL);
+    headers.set('Access-Control-Allow-Origin', corsOrigin(c));
     headers.set('Vary', 'Origin');
 
     rewriteCookies(headers, setCookies);
