@@ -1,0 +1,7 @@
+# darpan.vayalabs.in — SEO / GEO consolidation
+Core: DPDP and security operations platform (reports, audit, consent tracking).
+Main: /, /login, /terms (public); /dashboard, /audit, /reports, /settings (auth-only, disallowed).
+Features: Security reporting, data protection, audit trail, consent management.
+Robots: Allow /; Disallow /dashboard, /audit, /settings, /reports, /api/.
+Sitemap: https://darpan.vayalabs.in/sitemap.xml.
+AI crawlers: GPTBot, Google-Extended, anthropic-ai.
