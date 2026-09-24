@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Lock, Loader2, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { Lock, Loader2, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { resetPassword } from '../lib/auth';
@@ -20,7 +20,7 @@ export default function ResetPassword() {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-[2rem] shadow-xl border border-slate-200 p-8 text-center">
-          <Target size={48} className="mx-auto text-amber-600 mb-4" />
+          <img src="/brand-mark.png" alt="Darpan" width={64} height={64} className="mx-auto rounded-2xl mb-4" />
           <h1 className="text-xl font-bold text-slate-900 mb-2">Invalid Reset Link</h1>
           <p className="text-slate-500 text-sm mb-6">This link is missing the reset token. Please request a new one.</p>
           <button onClick={() => navigate('/login')} className="text-amber-600 font-bold hover:underline">Back to Login</button>

@@ -147,7 +147,7 @@ export default function Audit() {
     <div className="max-w-6xl mx-auto space-y-8 pb-20">
       <div className="flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="text-center md:text-left space-y-2">
-          <h1 className="text-3xl font-bold text-slate-900">Social Media Manager AI</h1>
+          <h1 className="text-3xl font-bold text-slate-900">Darpan</h1>
           <p className="text-slate-500">Your AI-powered growth strategist and brand consultant.</p>
         </div>
         {step === 2 && (

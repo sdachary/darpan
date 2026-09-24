@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { login, register, forgotPassword } from '../lib/auth';
@@ -62,9 +62,7 @@ export default function Login() {
       >
         <div className="p-8 md:p-12">
           <div className="flex flex-col items-center text-center space-y-4 mb-8">
-            <div className="w-16 h-16 bg-amber-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-amber-200">
-              <Target size={32} />
-            </div>
+            <img src="/brand-mark.png" alt="Darpan" width={64} height={64} className="rounded-2xl shadow-lg shadow-amber-200" />
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
                 {isForgot ? 'Reset Password' : isLogin ? 'Welcome Back' : 'Create Account'}

@@ -8,8 +8,8 @@ export default function Landing() {
       {/* Nav */}
       <nav className="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
         <div className="flex items-center gap-2 text-amber-600 font-bold text-xl">
-          <Target size={28} />
-          Social Media Manager AI
+          <img src="/brand-mark.png" alt="" width={28} height={28} className="rounded-md" />
+          Darpan
         </div>
         <div className="flex items-center gap-8">
           <Link to="/pricing" className="text-slate-600 font-medium hover:text-amber-600 transition-colors">Pricing</Link>
@@ -72,7 +72,7 @@ export default function Landing() {
               <p className="text-slate-500">Deep-dive analysis of your positioning, engagement, and content pillars detected by Gemini AI.</p>
             </div>
             <div className="space-y-4">
-              <div className="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center">
                 <Target size={24} />
               </div>
               <h3 className="text-xl font-bold text-slate-900">30-Day Strategy</h3>
@@ -124,8 +124,8 @@ export default function Landing() {
       {/* Footer */}
       <footer className="max-w-7xl mx-auto px-6 py-12 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8">
         <div className="flex items-center gap-2 text-slate-400 font-bold">
-          <Target size={20} />
-          Social Media Manager AI
+          <img src="/brand-mark.png" alt="" width={20} height={20} className="rounded" />
+          Darpan
         </div>
         <div className="flex gap-8 text-slate-500 text-sm font-medium">
           <Link to="/privacy" className="hover:text-amber-600">Privacy Policy</Link>
@@ -133,7 +133,7 @@ export default function Landing() {
           <Link to="/dpo" className="hover:text-amber-600">Contact</Link>
         </div>
         <div className="text-slate-400 text-sm">
-          © 2026 Social Media Manager AI. All rights reserved.
+          © 2026 Darpan. All rights reserved.
         </div>
       </footer>
     </main>

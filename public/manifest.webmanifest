@@ -1,0 +1,13 @@
+{
+  "name": "Darpan — AI Social Media Audit",
+  "short_name": "Darpan",
+  "description": "Audit. Plan. Publish. AI social media audit, strategy and brand kit.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

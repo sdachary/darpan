@@ -60,10 +60,8 @@ export default function Sidebar() {
         <div className="flex flex-col h-full">
           <div className="p-6">
             <h1 className="text-xl font-bold text-amber-600 flex items-center gap-2">
-              <div className="w-8 h-8 bg-amber-600 rounded-lg flex items-center justify-center text-white">
-                <Target size={20} />
-              </div>
-              Social Manager AI
+              <img src="/brand-mark.png" alt="" width={32} height={32} className="rounded-lg" />
+              Darpan
             </h1>
           </div>
 
