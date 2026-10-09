@@ -162,7 +162,7 @@ export default function Guide() {
             <ul className="space-y-2 text-slate-600">
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 mt-1.5 shrink-0">•</span>
-                <strong>Email:</strong> <a href="mailto:sdachary@gmail.com" className="text-amber-600 hover:underline">sdachary@gmail.com</a>
+                <strong>Email:</strong> <a href="mailto:hello@vayalabs.in" className="text-amber-600 hover:underline">hello@vayalabs.in</a>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-amber-600 mt-1.5 shrink-0">•</span>

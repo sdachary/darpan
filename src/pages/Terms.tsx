@@ -135,7 +135,7 @@ export default function Terms() {
             <h2 className="text-2xl font-bold text-slate-900 mb-3">12. Contact</h2>
             <p className="text-slate-600 leading-relaxed">
               For questions about these terms:{' '}
-              <a href="mailto:sdachary@gmail.com" className="text-amber-600 hover:underline">sdachary@gmail.com</a>
+              <a href="mailto:hello@vayalabs.in" className="text-amber-600 hover:underline">hello@vayalabs.in</a>
             </p>
           </section>
         </div>
