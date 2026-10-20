@@ -1,4 +1,5 @@
-import { Check, Shield } from 'lucide-react';
+import React from 'react';
+import { Check, Shield, AlertCircle, Info } from 'lucide-react';
 import { apiFetch } from '../lib/apiClient';
 
 const plans = [
@@ -34,9 +35,12 @@ const plans = [
 ];
 
 export default function Pricing() {
+  const [status, setStatus] = React.useState<{ type: 'error' | 'info'; text: string } | null>(null);
+
   const handleUpgrade = async (planName: string) => {
     if (planName === 'Free') return;
-    
+
+    setStatus(null);
     try {
       const data = await apiFetch('/api/v1/create-checkout-session', {
         method: 'POST',
@@ -45,11 +49,11 @@ export default function Pricing() {
       if (data.url) {
         window.location.assign(data.url);
       } else {
-        alert('Stripe is not configured. This is a demo.');
+        setStatus({ type: 'info', text: 'Checkout is not configured in this environment.' });
       }
     } catch (error) {
       console.error('Checkout failed:', error);
-      alert('Checkout failed. Please try again later.');
+      setStatus({ type: 'error', text: "We couldn't start checkout. Please try again." });
     }
   };
 
@@ -62,11 +66,25 @@ export default function Pricing() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      {status && (
+        <div
+          role="status"
+          className={`max-w-4xl mx-auto p-4 rounded-xl flex items-center gap-3 text-sm font-medium ${
+            status.type === 'error'
+              ? 'bg-rose-50 border border-rose-100 text-rose-700'
+              : 'bg-slate-50 border border-slate-200 text-slate-600'
+          }`}
+        >
+          {status.type === 'error' ? <AlertCircle size={18} /> : <Info size={18} />}
+          {status.text}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         {plans.map((plan) => (
-          <div 
+          <div
             key={plan.name}
-            className={`relative bg-white p-8 rounded-3xl border transition-all duration-300 ${plan.popular ? 'border-amber-600 shadow-xl scale-105 z-10' : 'border-slate-200 shadow-sm hover:shadow-md'}`}
+            className={`relative flex flex-col bg-white p-8 rounded-3xl border transition-all duration-300 ${plan.popular ? 'border-amber-600 shadow-xl z-10' : 'border-slate-200 shadow-sm hover:shadow-md'}`}
           >
             {plan.popular && (
               <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-amber-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
@@ -77,7 +95,7 @@ export default function Pricing() {
             <div className="mb-8">
               <h3 className="text-xl font-bold text-slate-900">{plan.name}</h3>
               <div className="mt-4 flex items-baseline">
-                <span className="text-4xl font-bold text-slate-900">${plan.price}</span>
+                <span className="text-4xl font-bold text-slate-900 tabular-nums">${plan.price}</span>
                 <span className="ml-1 text-slate-500">/month</span>
               </div>
               <p className="mt-4 text-slate-500 text-sm">{plan.description}</p>
@@ -94,9 +112,9 @@ export default function Pricing() {
               ))}
             </ul>
 
-            <button 
+            <button
               onClick={() => handleUpgrade(plan.name)}
-              className={`w-full py-4 rounded-xl font-bold transition-all ${plan.current ? 'bg-slate-100 text-slate-400 cursor-default' : plan.popular ? 'bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-200' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+              className={`mt-auto w-full py-4 rounded-xl font-bold transition-all ${plan.current ? 'bg-slate-100 text-slate-400 cursor-default' : plan.popular ? 'bg-amber-600 text-white hover:bg-amber-700 active:scale-[0.98] shadow-lg shadow-amber-200' : 'bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98]'}`}
             >
               {plan.buttonText}
             </button>
@@ -114,19 +132,9 @@ export default function Pricing() {
             <p className="text-sm text-slate-500">All transactions are encrypted and processed via Stripe.</p>
           </div>
         </div>
-        <div className="flex -space-x-2">
-          {[1, 2, 3, 4].map((i) => (
-            <img 
-              key={i}
-              src={`https://i.pravatar.cc/100?img=${i + 10}`} 
-              alt="User" 
-              className="w-10 h-10 rounded-full border-2 border-white"
-            />
-          ))}
-          <div className="w-10 h-10 rounded-full bg-amber-200 border-2 border-white flex items-center justify-center text-[10px] font-bold text-amber-700">
-            +500
-          </div>
-        </div>
+        <p className="text-sm text-slate-500 md:text-right max-w-xs">
+          Card details are handled by Stripe. We never see or store them.
+        </p>
       </div>
     </div>
   );

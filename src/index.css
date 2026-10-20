@@ -7,10 +7,33 @@
 }
 
 @layer base {
-  body {
-    @apply font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  html {
+    scroll-behavior: smooth;
   }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply font-sans text-slate-900 antialiased;
+    line-height: 1.6;
+  }
+
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight text-slate-900 dark:text-slate-50;
+    @apply font-display tracking-tight text-slate-900;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Keyboard focus stays visible everywhere; pointer/touch clicks stay clean. */
+  :focus-visible {
+    outline: 2px solid var(--color-amber-600);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }

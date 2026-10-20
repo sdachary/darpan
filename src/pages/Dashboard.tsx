@@ -64,7 +64,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-slate-500 font-medium">Total Profiles</p>
-              <h3 className="text-2xl font-bold text-slate-900">{profiles.length}</h3>
+              <h3 className="text-2xl font-bold text-slate-900 tabular-nums">{profiles.length}</h3>
             </div>
           </div>
         </motion.div>
@@ -81,7 +81,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-slate-500 font-medium">Avg. Engagement</p>
-              <h3 className="text-2xl font-bold text-slate-900">4.8%</h3>
+              <h3 className="text-2xl font-bold text-slate-900 tabular-nums">4.8%</h3>
             </div>
           </div>
         </motion.div>
@@ -98,7 +98,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-slate-500 font-medium">Total Audits</p>
-              <h3 className="text-2xl font-bold text-slate-900">12</h3>
+              <h3 className="text-2xl font-bold text-slate-900 tabular-nums">12</h3>
             </div>
           </div>
         </motion.div>
@@ -146,11 +146,11 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 gap-4 mt-4">
                     <div>
                       <p className="text-xs text-slate-500 font-medium uppercase">Followers</p>
-                      <p className="text-sm font-bold text-slate-900">{((profile.followers ?? 0) / 1000).toFixed(1)}k</p>
+                      <p className="text-sm font-bold text-slate-900 tabular-nums">{((profile.followers ?? 0) / 1000).toFixed(1)}k</p>
                     </div>
                     <div>
                       <p className="text-xs text-slate-500 font-medium uppercase">Engagement</p>
-                      <p className="text-sm font-bold text-slate-900">{profile.engagement_rate ?? 0}%</p>
+                      <p className="text-sm font-bold text-slate-900 tabular-nums">{profile.engagement_rate ?? 0}%</p>
                     </div>
                   </div>
                   <Link 

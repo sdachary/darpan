@@ -20,9 +20,9 @@ import { SUPPORTED_LANGUAGES } from '../i18n';
 const navItems = [
   { icon: LayoutDashboard, key: 'dashboard', path: '/' },
   { icon: Search, key: 'audit', path: '/audit' },
-  { icon: Target, key: 'strategy', path: '/strategy' },
-  { icon: Grid3X3, key: 'grid', path: '/grid' },
-  { icon: Palette, key: 'brandKit', path: '/brand-kit' },
+  { icon: Target, key: 'strategy', path: '/strategy', comingSoon: true },
+  { icon: Grid3X3, key: 'grid', path: '/grid', comingSoon: true },
+  { icon: Palette, key: 'brandKit', path: '/brand-kit', comingSoon: true },
   { icon: FileText, key: 'reports', path: '/reports' },
   { icon: Target, key: 'pricing', path: '/pricing' },
   { icon: Settings, key: 'settings', path: '/settings' },
@@ -50,7 +50,9 @@ export default function Sidebar() {
       )}
 
       <button 
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white rounded-md shadow-md border border-slate-200"
+        aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-expanded={isOpen}
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white rounded-md shadow-md border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 active:scale-95 transition-all"
         onClick={() => setIsOpen(!isOpen)}
       >
         {isOpen ? <X size={20} /> : <Menu size={20} />}
@@ -68,11 +70,26 @@ export default function Sidebar() {
           <nav className="flex-1 px-4 space-y-1">
             {navItems.map((item) => {
               const isActive = location.pathname === item.path;
+              const className = `flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium ${isActive ? 'bg-amber-50 text-amber-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'} transition-colors`;
+              // Routes that do not exist yet are shown disabled instead of bouncing the user to the dashboard.
+              if (item.comingSoon) {
+                return (
+                  <span
+                    key={item.path}
+                    aria-disabled="true"
+                    title={`${t(`nav.${item.key}`)} — coming soon`}
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-300 cursor-not-allowed"
+                  >
+                    <item.icon size={20} />
+                    {t(`nav.${item.key}`)}
+                  </span>
+                );
+              }
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-amber-50 text-amber-600' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                  className={className}
                 >
                   <item.icon size={20} />
                   {t(`nav.${item.key}`)}

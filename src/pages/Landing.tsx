@@ -13,14 +13,19 @@ export default function Landing() {
         </div>
         <div className="flex items-center gap-8">
           <Link to="/pricing" className="text-slate-600 font-medium hover:text-amber-600 transition-colors">Pricing</Link>
-          <Link to="/login" className="bg-amber-600 text-white px-6 py-2 rounded-full font-bold hover:bg-amber-700 transition-colors">
+          <Link to="/login" className="bg-amber-600 text-white px-6 py-2 rounded-full font-bold hover:bg-amber-700 active:scale-[0.98] transition-all">
             Get Started
           </Link>
         </div>
       </nav>
 
       {/* Hero */}
-      <header className="max-w-7xl mx-auto px-6 py-24 text-center space-y-8">
+      <header className="relative overflow-hidden max-w-7xl mx-auto px-6 py-24 lg:py-32 text-center space-y-8">
+        {/* Tinted ambient wash — keeps the flat white hero from reading as unfinished. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[42rem] h-[42rem] max-w-full rounded-full bg-amber-100/60 blur-3xl" />
+          <div className="absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-amber-50 blur-3xl" />
+        </div>
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -33,7 +38,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="text-6xl md:text-7xl font-bold text-slate-900 tracking-tight max-w-4xl mx-auto"
+          className="text-5xl md:text-7xl font-bold text-slate-900 tracking-tight max-w-4xl mx-auto text-balance"
         >
           <span className="text-amber-600">Social Media</span> Manager
         </motion.h1>
@@ -41,7 +46,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="text-xl text-slate-500 max-w-2xl mx-auto"
+          className="text-lg md:text-xl text-slate-500 max-w-xl mx-auto"
         >
           Audit your profiles, generate 30-day strategies, plan your grid, and build your brand kit in seconds.
         </motion.p>
@@ -51,10 +56,10 @@ export default function Landing() {
           transition={{ delay: 0.3 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
         >
-          <Link to="/login" className="w-full sm:w-auto bg-amber-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-amber-700 shadow-xl shadow-amber-200 transition-all">
+          <Link to="/login" className="w-full sm:w-auto bg-amber-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-amber-700 active:scale-[0.98] shadow-xl shadow-amber-200 transition-all">
             Start Free Audit
           </Link>
-          <Link to="/pricing" className="w-full sm:w-auto bg-white text-slate-900 border border-slate-200 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-slate-50 transition-all">
+          <Link to="/pricing" className="w-full sm:w-auto bg-white text-slate-900 border border-slate-200 px-8 py-4 rounded-2xl font-bold text-lg hover:bg-slate-50 active:scale-[0.98] transition-all">
             View Pricing
           </Link>
         </motion.div>
@@ -72,14 +77,14 @@ export default function Landing() {
               <p className="text-slate-500">Deep-dive analysis of your positioning, engagement, and content pillars detected by Gemini AI.</p>
             </div>
             <div className="space-y-4">
-              <div className="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-amber-600 text-white rounded-2xl flex items-center justify-center">
                 <Target size={24} />
               </div>
               <h3 className="text-xl font-bold text-slate-900">30-Day Strategy</h3>
               <p className="text-slate-500">Custom content calendars, viral hooks, and caption templates tailored to your brand goals.</p>
             </div>
             <div className="space-y-4">
-              <div className="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-amber-600 text-white rounded-2xl flex items-center justify-center">
                 <Grid3X3 size={24} />
               </div>
               <h3 className="text-xl font-bold text-slate-900">Grid Planner</h3>
@@ -91,13 +96,27 @@ export default function Landing() {
 
       {/* Social Proof */}
       <section className="py-24 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-6 text-center space-y-12">
-          <h2 className="text-3xl font-bold text-slate-900">Used by digital teams</h2>
-          <div className="flex flex-wrap justify-center gap-12 opacity-50 grayscale">
-            <div className="font-bold text-2xl">INSTAFLOW</div>
-            <div className="font-bold text-2xl">MARKETLY</div>
-            <div className="font-bold text-2xl">CREATORHUB</div>
-            <div className="font-bold text-2xl">BRANDWISE</div>
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16 items-center">
+            <div className="lg:text-left">
+              <h2 className="text-3xl font-bold text-slate-900">Built for the work between posts</h2>
+              <p className="text-slate-500 mt-3">
+                Positioning, cadence, hooks, and a grid that reads as one feed — spelled out before you open the editor.
+              </p>
+            </div>
+            <div className="lg:col-span-2 grid grid-cols-2 gap-x-8 gap-y-10">
+              {[
+                { stat: 'Audit', note: 'Positioning, tone and content pillars read back to you in plain language.' },
+                { stat: 'Strategy', note: 'A 30-day calendar with hooks, formats and captions per slot.' },
+                { stat: 'Grid', note: 'Check patterns before you publish — the feed is the first impression.' },
+                { stat: 'Brand kit', note: 'Palette, type and voice distilled into a reusable reference.' },
+              ].map((item) => (
+                <div key={item.stat} className="border-t border-slate-200 pt-5">
+                  <p className="text-sm font-bold text-slate-900 uppercase tracking-widest">{item.stat}</p>
+                  <p className="text-sm text-slate-500 mt-2">{item.note}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -105,16 +124,16 @@ export default function Landing() {
       {/* CTA */}
       <section className="max-w-7xl mx-auto px-6 py-24">
         <div className="bg-amber-600 rounded-[3rem] p-12 md:p-24 text-center text-white space-y-8 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-            <div className="absolute top-10 left-10 w-64 h-64 bg-white rounded-full blur-3xl" />
-            <div className="absolute bottom-10 right-10 w-96 h-96 bg-amber-400 rounded-full blur-3xl" />
+          <div className="absolute inset-0 opacity-10 pointer-events-none">
+            <div className="absolute -top-24 -left-24 w-80 h-80 bg-amber-200 rounded-full blur-3xl" />
+            <div className="absolute -bottom-32 -right-16 w-96 h-96 bg-amber-900 rounded-full blur-3xl" />
           </div>
           <h2 className="text-4xl md:text-5xl font-bold relative z-10">Audit. Plan. Publish.</h2>
           <p className="text-xl text-amber-100 max-w-2xl mx-auto relative z-10">
             Run a full profile audit, get a 30-day content strategy, and plan your grid — all in one place.
           </p>
           <div className="relative z-10 pt-4">
-            <Link to="/login" className="inline-flex items-center gap-2 bg-white text-amber-600 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-amber-50 transition-all">
+            <Link to="/login" className="inline-flex items-center gap-2 bg-white text-amber-600 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-amber-50 active:scale-[0.98] transition-all">
               Get Started Now <ArrowRight size={24} />
             </Link>
           </div>

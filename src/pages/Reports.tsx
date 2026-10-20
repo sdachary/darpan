@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Download, ExternalLink, RefreshCw, Loader2, Clock, Trash2, Plus } from 'lucide-react';
+import { FileText, Download, ExternalLink, RefreshCw, Loader2, Clock, Trash2, Plus, AlertCircle, X } from 'lucide-react';
 import { apiFetch } from '../lib/apiClient';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -56,6 +56,7 @@ export default function Reports() {
   const [profiles, setProfiles] = React.useState<{ id: number; handle: string; platform: string }[]>([]);
   const [selProfile, setSelProfile] = React.useState('');
   const [selFreq, setSelFreq] = React.useState('weekly');
+  const [error, setError] = React.useState<string | null>(null);
 
   const loadReports = React.useCallback(async () => {
     setLoading(true);
@@ -95,6 +96,7 @@ export default function Reports() {
 
   const handleDownload = async (profileId: number, handle: string) => {
     setDownloading(String(profileId));
+    setError(null);
     try {
       const res = await apiFetch(`/api/v1/audits/${profileId}`);
       const raw = res?.data?.data;
@@ -103,7 +105,7 @@ export default function Reports() {
       await generatePDFFromData(auditData, `social-media-audit-${handle}`);
     } catch (e) {
       console.error('Download failed:', e);
-      alert('Failed to generate PDF. Please try again.');
+      setError("We couldn't generate that PDF. Please try again.");
     } finally {
       setDownloading(null);
     }
@@ -111,6 +113,7 @@ export default function Reports() {
 
   const handleRescan = async (profileId: number, handle: string, platform: string) => {
     setRescans(s => new Set(s).add(String(profileId)));
+    setError(null);
     try {
       const result = await apiFetch('/api/v1/ai/analyze', {
         method: 'POST',
@@ -124,7 +127,7 @@ export default function Reports() {
       await loadReports();
     } catch (e) {
       console.error('Rescan failed:', e);
-      alert('Re-scan failed. Please try again.');
+      setError("We couldn't re-scan that profile. Please try again.");
     } finally {
       setRescans(s => { const n = new Set(s); n.delete(String(profileId)); return n; });
     }
@@ -136,6 +139,20 @@ export default function Reports() {
         <h1 className="text-3xl font-bold text-slate-900">Analysis Reports</h1>
         <p className="text-slate-500 mt-1">Access and download your previous profile audits and strategies.</p>
       </div>
+
+      {error && (
+        <div role="alert" className="p-4 bg-rose-50 border border-rose-100 rounded-xl flex items-center gap-3 text-sm font-medium text-rose-700">
+          <AlertCircle size={18} className="shrink-0" />
+          <span className="flex-1">{error}</span>
+          <button
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+            className="p-1 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-100 active:scale-95 transition-all"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <table className="w-full text-left border-collapse">

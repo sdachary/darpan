@@ -1,5 +1,5 @@
 import React from 'react';
-import { Upload, AlertCircle, Zap, Loader2, Download, Link as LinkIcon, FileText, Camera, ThumbsUp, Briefcase, Video as YoutubeIcon, AtSign, MessageCircle, Ghost } from 'lucide-react';
+import { Upload, AlertCircle, Zap, Loader2, Download, Link as LinkIcon, FileText, Camera, ThumbsUp, Briefcase, Video as YoutubeIcon, AtSign, MessageCircle, Ghost, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
 import jsPDF from 'jspdf';
@@ -50,6 +50,7 @@ export default function Audit() {
   const [loading, setLoading] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [csvMessage, setCsvMessage] = React.useState<string | null>(null);
   const [formData, setFormData] = React.useState({
     platform: 'Instagram',
     profileUrl: '',
@@ -88,7 +89,7 @@ export default function Audit() {
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      alert('CSV Uploaded: ' + file.name + '. Data will be parsed and filled.');
+      setCsvMessage(`${file.name} ready. We'll parse and prefill the fields from it.`);
       // In a real app, parse CSV here
     }
   };
@@ -99,7 +100,7 @@ export default function Audit() {
     setError(null);
     
     try {
-      const profileData = await       apiFetch('/api/v1/profiles', {
+      const profileData = await apiFetch('/api/v1/profiles', {
         method: 'POST',
         body: JSON.stringify({
           platform: formData.platform,
@@ -318,9 +319,15 @@ export default function Audit() {
                         <p className="text-sm text-slate-500">or click to browse files</p>
                       </div>
                       <input type="file" accept=".csv" className="hidden" id="csv-upload" onChange={handleFileUpload} />
-                      <label htmlFor="csv-upload" className="px-6 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold cursor-pointer hover:bg-slate-100 transition-all">
+                      <label htmlFor="csv-upload" className="px-6 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold cursor-pointer hover:bg-slate-100 active:scale-[0.98] transition-all">
                         Select File
                       </label>
+                      {csvMessage && (
+                        <p role="status" className="text-sm font-medium text-emerald-600 flex items-center gap-2">
+                          <CheckCircle2 size={16} />
+                          {csvMessage}
+                        </p>
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -387,7 +394,7 @@ export default function Audit() {
           >
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide sticky top-0 bg-slate-50 z-10 py-4">
               {['Audit', 'Strategy', 'Grid', 'Brand Kit'].map((tab) => (
-                <button key={tab} className="px-6 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap shadow-sm"
+                <button key={tab} className="px-6 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition-all whitespace-nowrap shadow-sm"
                   onClick={() => document.getElementById(tab.toLowerCase().replace(' ', '-'))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                 >{tab}</button>
               ))}

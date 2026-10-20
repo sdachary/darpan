@@ -1,5 +1,16 @@
 import React from 'react';
 import { Trash2, Download, Cookie, AlertTriangle, CheckCircle, XCircle, Loader2, Undo2, Clock } from 'lucide-react';
+// Loader2 is still used by the export/cancel actions.
+
+const CONSENT_LABELS: Record<string, string> = {
+  essential: 'Essential cookies',
+  analytics: 'Usage analytics',
+  'ai-training': 'AI model training',
+  marketing: 'Product emails',
+};
+
+const formatConsentName = (feature: string) =>
+  CONSENT_LABELS[feature] ?? feature.replace(/-/g, ' ');
 import { motion } from 'motion/react';
 import { apiFetch } from '../lib/apiClient';
 
@@ -123,8 +134,17 @@ export default function Settings() {
           </div>
 
           {consentLoading ? (
-            <div className="h-24 flex items-center justify-center">
-              <Loader2 size={24} className="animate-spin text-slate-400" />
+            <div className="space-y-3" aria-busy="true" aria-live="polite">
+              <span className="sr-only">Loading consent preferences</span>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center justify-between py-3 px-4 bg-slate-50 rounded-xl animate-pulse">
+                  <div className="space-y-2">
+                    <div className="h-3.5 w-32 rounded bg-slate-200" />
+                    <div className="h-2.5 w-24 rounded bg-slate-200" />
+                  </div>
+                  <div className="h-6 w-20 rounded-lg bg-slate-200" />
+                </div>
+              ))}
             </div>
           ) : consents.length === 0 ? (
             <p className="text-sm text-slate-500 text-center py-8">No consent preferences recorded yet.</p>
@@ -133,7 +153,7 @@ export default function Settings() {
               {consents.map((c) => (
                 <div key={c.feature} className="flex items-center justify-between py-3 px-4 bg-slate-50 rounded-xl">
                   <div>
-                    <p className="text-sm font-medium text-slate-900 capitalize">{c.feature.replace(/-/g, ' ')}</p>
+                    <p className="text-sm font-medium text-slate-900">{formatConsentName(c.feature)}</p>
                     <p className="text-xs text-slate-500">
                       {c.granted ? `Granted ${c.granted_at ? new Date(c.granted_at).toLocaleDateString() : ''}` : `Revoked ${c.revoked_at ? new Date(c.revoked_at).toLocaleDateString() : ''}`}
                     </p>
@@ -229,11 +249,12 @@ export default function Settings() {
               and all associated data are permanently erased.
             </p>
             <button
+              type="button"
               onClick={() => setShowDeleteConfirm(true)}
-              className="w-full py-3 bg-red-600 text-white rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-red-700 transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-red-600 active:scale-[0.98] transition-all"
             >
-              <Trash2 size={20} />
-              Request Account Deletion
+              <Trash2 size={16} />
+              Request account deletion
             </button>
           </>
         )}

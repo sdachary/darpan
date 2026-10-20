@@ -19,10 +19,28 @@ const Guide = React.lazy(() => import('./pages/Guide'));
 const Security = React.lazy(() => import('./pages/Security'));
 const Dpo = React.lazy(() => import('./pages/Dpo'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
+const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 const L = ({ children }: { children: React.ReactNode }) => (
-  <Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-2 border-amber-600 border-t-transparent rounded-full animate-spin" /><p className="text-sm text-slate-500">Loading...</p></div></div>}>{children}</Suspense>
+  <Suspense fallback={<RouteSkeleton />}>{children}</Suspense>
 );
+
+/** Layout-shaped placeholder so a lazy route never flashes a bare spinner. */
+function RouteSkeleton() {
+  return (
+    <div aria-busy="true" aria-live="polite" className="min-h-[60vh] max-w-7xl mx-auto p-4 lg:p-8 space-y-6">
+      <span className="sr-only">Loading</span>
+      <div className="h-8 w-56 rounded-lg bg-slate-200 animate-pulse" />
+      <div className="h-4 w-80 max-w-full rounded bg-slate-100 animate-pulse" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-32 rounded-2xl bg-slate-100 animate-pulse" />
+        ))}
+      </div>
+      <div className="h-64 rounded-2xl bg-slate-100 animate-pulse" />
+    </div>
+  );
+}
 
 export default function App() {
   const [isAuth, setIsAuth] = React.useState<boolean | null>(null);
@@ -34,7 +52,7 @@ export default function App() {
     checkAuth();
   }, []);
 
-  if (isAuth === null) return null;
+  if (isAuth === null) return <RouteSkeleton />;
 
   return (
     <BrowserRouter>
@@ -55,8 +73,9 @@ export default function App() {
           <>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/pricing" element={<L><Pricing /></L>} />
             <Route path="/reset-password" element={<L><ResetPassword /></L>} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
+            <Route path="*" element={<L><NotFound /></L>} />
           </>
         ) : (
           <Route path="/" element={<Layout />}>
