@@ -5,6 +5,12 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
+    # Blocked upstream: typescript-eslint peers typescript >=4.8.4 <6.1.0, so
+    # any TypeScript >= 6 PR fails ERESOLVE before a check can run. Delete this
+    # block once typescript-eslint ships TS 7 support.
+    ignore:
+      - dependency-name: typescript
+        versions: [">= 6.0.0"]
     schedule:
       interval: weekly
       day: monday
