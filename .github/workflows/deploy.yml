@@ -46,19 +46,17 @@ jobs:
       - name: Install Worker Dependencies
         run: npm ci --prefix worker
 
+      # Deploy with the wrangler already installed in worker/ instead of
+      # cloudflare/wrangler-action, which installs its own wrangler into the
+      # working directory and ERESOLVEs against worker/'s devDeps
+      # (wrangler 3 peers @cloudflare/workers-types ^4, worker/ is on ^5;
+      # wranglerVersion 4 resolves 4.86.0, still peers ^4).
       - name: Deploy Worker
         if: github.event_name == 'push'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: 'worker'
-          # wrangler-action defaults to wrangler 3, which peers on
-          # @cloudflare/workers-types ^4; worker/ is on types ^5, and the
-          # install failed ERESOLVE. Track worker/ instead of letting the
-          # action pick.
-          wranglerVersion: '4'
-          command: deploy
+        run: npm run deploy --prefix worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy Pages
         if: github.event_name == 'push'
