@@ -1,6 +1,7 @@
 name: Deploy Darpan
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
@@ -52,14 +53,12 @@ jobs:
       # (wrangler 3 peers @cloudflare/workers-types ^4, worker/ is on ^5;
       # wranglerVersion 4 resolves 4.86.0, still peers ^4).
       - name: Deploy Worker
-        if: github.event_name == 'push'
         run: npm run deploy --prefix worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy Pages
-        if: github.event_name == 'push'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
