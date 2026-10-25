@@ -8,6 +8,11 @@ on:
       - '*.md'
       - 'docs/**'
       - '.github/**'
+  # This is the only workflow here, so before this PRs got nothing but a Pages
+  # preview: lint/typecheck/build ran for the first time after the merge. The
+  # deploy steps below are gated off for pull_request.
+  pull_request:
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -53,12 +58,14 @@ jobs:
       # (wrangler 3 peers @cloudflare/workers-types ^4, worker/ is on ^5;
       # wranglerVersion 4 resolves 4.86.0, still peers ^4).
       - name: Deploy Worker
+        if: github.event_name != 'pull_request'
         run: npm run deploy --prefix worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy Pages
+        if: github.event_name != 'pull_request'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
