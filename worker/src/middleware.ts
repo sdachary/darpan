@@ -163,6 +163,11 @@ export async function proxyBetterAuth(c: AppContext, _next: Next) {
 
   const forwardHeaders = new Headers(c.req.raw.headers);
   forwardHeaders.delete('host');
+  // Set x-app-name so Better-Auth knows which app this request is for
+  forwardHeaders.set('x-app-name', APP_NAME);
+  // Forward Origin for Better-Auth app derivation (via hostname map)
+  const origin = c.req.header('Origin');
+  if (origin) forwardHeaders.set('Origin', origin);
 
   const rawBody = c.req.method === 'GET' || c.req.method === 'HEAD' ? null : await c.req.text();
 

@@ -43,7 +43,7 @@ export async function forgotPassword(email: string, website = '') {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ email, website }),
+    body: JSON.stringify({ email, website, app: 'darpan' }),
   });
 }
 
