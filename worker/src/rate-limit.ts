@@ -1,16 +1,3 @@
-const store = new Map<string, { count: number; resetAt: number }>();
-
-export function checkLocal(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const entry = store.get(key);
-  if (!entry || now > entry.resetAt) {
-    store.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-  entry.count++;
-  return entry.count <= limit;
-}
-
 export async function checkKV(env: { KV: KVNamespace }, key: string, limit: number, windowMs: number): Promise<boolean> {
   const now = Date.now();
   const ttl = Math.ceil(windowMs / 1000);
