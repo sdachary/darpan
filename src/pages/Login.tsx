@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { login, register, forgotPassword } from '../lib/auth';
@@ -38,12 +38,13 @@ export default function Login() {
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
+    const name = formData.get('name') as string;
 
     try {
       if (isLogin) {
         await login(email, password, website);
       } else {
-        await register(email, password, website);
+        await register(email, password, website, name);
       }
       navigate('/');
     } catch (err) {
@@ -125,6 +126,24 @@ export default function Login() {
               aria-hidden="true"
               className="absolute -left-[9999px] w-px h-px opacity-0"
             />
+            {!isLogin && (
+              <div className="space-y-2">
+                <label htmlFor="signup-name" className="text-sm font-bold text-slate-700">Full name</label>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <input
+                    id="signup-name"
+                    type="text"
+                    name="name"
+                    required
+                    autoComplete="name"
+                    placeholder="Your name"
+                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-500 transition-all font-medium"
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="space-y-2">
               <label htmlFor="login-email" className="text-sm font-bold text-slate-700">Email Address</label>
               <div className="relative">

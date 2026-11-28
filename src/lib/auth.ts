@@ -18,12 +18,14 @@ export async function login(email: string, password: string, website = '') {
   return data.user || data.data?.user;
 }
 
-export async function register(email: string, password: string, website = '') {
+export async function register(email: string, password: string, website = '', name = '') {
+  // Better-Auth requires `name` on sign-up — omitting it returns a 400
+  // VALIDATION_ERROR before the account is created.
   const response = await fetch(apiUrl('/auth/v2/sign-up/email'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ email, password, app: 'darpan', website }),
+    body: JSON.stringify({ email, password, name, app: 'darpan', website }),
   });
 
   if (!response.ok) {
