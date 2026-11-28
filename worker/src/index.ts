@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { z } from 'zod';
 import { generalRateLimit, authMiddleware, originGuard, proxyBetterAuth } from './middleware';
+import { handleWorkerAuth } from './worker-auth-handler.mjs';
 import type { Env, Variables } from './types';
 import profilesRoutes from './handlers/profiles';
 import auditsRoutes from './handlers/audits';
@@ -82,4 +83,17 @@ v1.route('/', scansRoutes);
 // Mount /api/v1 sub-app AFTER all v1 routes so Hono registers them (Hono captures sub-app routes at mount time)
 app.route('/api/v1', v1);
 
-export default { ...app, scheduled };
+// Feature-flagged cutover: AUTH_MODE=worker serves /auth/v2/* from the shared
+// D1-backed module; unset keeps the Better-Auth proxy (instant rollback).
+const worker = {
+  ...app,
+  scheduled,
+  async fetch(request: Request, env: Env & { AUTH_MODE?: string }, ctx: ExecutionContext) {
+    if (env.AUTH_MODE === 'worker' && new URL(request.url).pathname.startsWith('/auth/v2/')) {
+      return handleWorkerAuth(request, env);
+    }
+    return app.fetch(request, env, ctx);
+  },
+};
+
+export default worker;

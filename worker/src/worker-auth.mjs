@@ -11,8 +11,16 @@ CREATE TABLE IF NOT EXISTS users (
   app TEXT NOT NULL,
   email TEXT NOT NULL,
   name TEXT NOT NULL,
+  email_verified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   UNIQUE (app, email)
+);
+CREATE TABLE IF NOT EXISTS credentials (
+  user_id TEXT PRIMARY KEY,
+  password_hash TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  iterations INTEGER NOT NULL,
+  created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY,
@@ -27,6 +35,7 @@ CREATE TABLE IF NOT EXISTS magic_links (
   id TEXT PRIMARY KEY,
   app TEXT NOT NULL,
   email TEXT NOT NULL,
+  purpose TEXT NOT NULL DEFAULT 'verify',
   token_hash TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL,
@@ -57,6 +66,65 @@ export function newToken(bytes = 32) {
 export async function hash(value) {
   const digest = await crypto.subtle.digest('SHA-256', enc.encode(value));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const PBKDF2_ITERATIONS = 100_000;
+
+export async function hashPassword(password, salt = newToken(16), iterations = PBKDF2_ITERATIONS) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' }, key, 256
+  );
+  return {
+    salt,
+    iterations,
+    hash: [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join(''),
+  };
+}
+
+export async function verifyPassword(row, password) {
+  if (!row || !row.salt || !row.password_hash) return false;
+  const computed = await hashPassword(password, row.salt, row.iterations || PBKDF2_ITERATIONS);
+  return computed.hash === row.password_hash;
+}
+
+export async function createUser(env, app, { email, name, password }) {
+  const existing = await getUserByEmail(env, app, email);
+  if (existing) return null;
+  const id = newToken(16);
+  const pw = await hashPassword(password);
+  await env.DB.prepare(
+    'INSERT INTO users (id, app, email, name, email_verified, created_at) VALUES (?, ?, ?, ?, 0, ?)'
+  ).bind(id, app, email, name, nowIso()).run();
+  await env.DB.prepare(
+    'INSERT INTO credentials (user_id, password_hash, salt, iterations, created_at) VALUES (?, ?, ?, ?, ?)'
+  ).bind(id, pw.hash, pw.salt, pw.iterations, nowIso()).run();
+  return { id, app, email, name, emailVerified: false };
+}
+
+export async function getUserByEmail(env, app, email) {
+  return env.DB.prepare('SELECT id, app, email, name, email_verified FROM users WHERE app = ? AND email = ?')
+    .bind(app, email).first();
+}
+
+export async function getUserById(env, app, id) {
+  return env.DB.prepare('SELECT id, app, email, name, email_verified FROM users WHERE id = ? AND app = ?')
+    .bind(id, app).first();
+}
+
+export async function getCredential(env, userId) {
+  return env.DB.prepare('SELECT user_id, password_hash, salt, iterations FROM credentials WHERE user_id = ?')
+    .bind(userId).first();
+}
+
+export async function setVerified(env, app, email) {
+  await env.DB.prepare('UPDATE users SET email_verified = 1 WHERE app = ? AND email = ?').bind(app, email).run();
+}
+
+export async function setPassword(env, app, userId, password) {
+  const pw = await hashPassword(password);
+  await env.DB.prepare('UPDATE credentials SET password_hash = ?, salt = ?, iterations = ? WHERE user_id = ?')
+    .bind(pw.hash, pw.salt, pw.iterations, userId).run();
 }
 
 export function cookieName(app) {
@@ -114,23 +182,23 @@ export async function deleteSession(env, app, token) {
     .bind(app, await hash(token)).run();
 }
 
-export async function issueMagicLink(env, app, email, ttlMs = 10 * 60 * 1000) {
+export async function issueMagicLink(env, app, email, purpose = 'verify', ttlMs = 10 * 60 * 1000) {
   const token = newToken();
   const created = nowIso();
   const expires = new Date(Date.now() + ttlMs).toISOString();
   await env.DB.prepare(
-    'INSERT INTO magic_links (id, app, email, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)'
-  ).bind(newToken(16), app, email, await hash(token), created, expires).run();
+    'INSERT INTO magic_links (id, app, email, purpose, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).bind(newToken(16), app, email, purpose, await hash(token), created, expires).run();
   return token;
 }
 
 // Atomic single-use claim. Returns the email only on the first successful use.
-export async function verifyMagicLink(env, app, token) {
+export async function verifyMagicLink(env, app, token, purpose = 'verify') {
   const tokenHash = await hash(token);
   const row = await env.DB.prepare(
-    'SELECT email, expires_at, used_at FROM magic_links WHERE app = ? AND token_hash = ?'
+    'SELECT email, purpose, expires_at, used_at FROM magic_links WHERE app = ? AND token_hash = ?'
   ).bind(app, tokenHash).first();
-  if (!row || row.used_at || row.expires_at <= nowIso()) return null;
+  if (!row || (row.purpose && row.purpose !== purpose) || row.used_at || row.expires_at <= nowIso()) return null;
   const claimed = await env.DB.prepare(
     'UPDATE magic_links SET used_at = ? WHERE app = ? AND token_hash = ? AND used_at IS NULL'
   ).bind(nowIso(), app, tokenHash).run();

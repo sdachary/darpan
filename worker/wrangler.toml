@@ -16,6 +16,9 @@ id = "5e6d0b13f43f4a86adcf5945c9083ad1"
 [vars]
 BETTER_AUTH_URL = "https://api.vayalabs.in"
 APP_URL = "https://darpan.vayalabs.in"
+APP_ORIGINS = '{"darpan":"https://darpan.vayalabs.in"}'
+# "worker" serves /auth/v2/* from the shared D1-backed module; unset = Better-Auth proxy.
+AUTH_MODE = "betterauth"
 ENVIRONMENT = "production"
 
 [triggers]
