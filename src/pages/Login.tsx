@@ -14,6 +14,8 @@ export default function Login() {
   const [forgotEmail, setForgotEmail] = React.useState('');
   const [forgotSent, setForgotSent] = React.useState(false);
   const [website, setWebsite] = React.useState('');
+  const verifyStatus = new URLSearchParams(window.location.search).get('verified');
+  const verifyError = new URLSearchParams(window.location.search).get('verify');
 
   const handleForgot = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -115,6 +117,12 @@ export default function Login() {
             </form>
           ) : (
           <>
+          {verifyStatus === '1' && (
+            <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Email verified — you can sign in.</p>
+          )}
+          {verifyError === 'invalid' && (
+            <p role="alert" className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">That verification link is invalid or expired. Request a new one below.</p>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <input
               type="text"

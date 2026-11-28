@@ -107,9 +107,9 @@ export async function handleWorkerAuth(request, env) {
     if (path === '/auth/v2/verify-email' && request.method === 'GET') {
       const token = url.searchParams.get('token');
       const email = token ? await verifyMagicLink(env, APP, token, 'verify') : null;
-      if (!email) return Response.redirect(`${origin}/verify-email?error=invalid`, 302);
+      if (!email) return Response.redirect(`${origin}/login?verify=invalid`, 302);
       await setVerified(env, APP, email);
-      return Response.redirect(`${origin}/verify-email?verified=1`, 302);
+      return Response.redirect(`${origin}/login?verified=1`, 302);
     }
 
     // ---- resend verification -----------------------------------------------
