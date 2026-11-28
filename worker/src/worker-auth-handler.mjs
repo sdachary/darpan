@@ -5,7 +5,7 @@ import {
   resolveApp, createUser, getUserByEmail, getUserById, getCredential,
   verifyPassword, createSession, getSession, deleteSession,
   setSessionCookie, clearSessionCookie, readSessionCookie,
-  issueMagicLink, verifyMagicLink, setVerified, setPassword, sendEmail,
+  issueMagicLink, verifyMagicLink, setVerified, setPassword, sendEmail, newToken,
 } from './worker-auth.mjs';
 
 const APP = 'darpan';
@@ -101,6 +101,32 @@ export async function handleWorkerAuth(request, env) {
       if (!user) return json({ message: 'Invalid or expired reset token', code: 'INVALID_TOKEN' }, 400);
       await setPassword(env, APP, user.id, body.newPassword);
       return json({ status: true });
+    }
+
+    // ---- passwordless sign-in (used to migrate users off Better-Auth) -------
+    if (path === '/auth/v2/magic-link/request' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const user = await getUserByEmail(env, APP, body.email || '');
+      if (user) {
+        const token = await issueMagicLink(env, APP, user.email, 'login');
+        sendEmail(env, {
+          to: user.email,
+          subject: `Sign in to ${APP}`,
+          text: `Sign in: ${origin}/auth/v2/magic-link/verify?token=${encodeURIComponent(token)}`,
+        }).catch((e) => console.error('[worker-auth] login link failed', e.message));
+      }
+      return json({ status: true }); // identical for known/unknown addresses
+    }
+
+    if (path === '/auth/v2/magic-link/verify' && request.method === 'GET') {
+      const token = url.searchParams.get('token');
+      const email = token ? await verifyMagicLink(env, APP, token, 'login') : null;
+      const user = email ? await getUserByEmail(env, APP, email) : null;
+      if (!user) return Response.redirect(`${origin}/login?verify=invalid`, 302);
+      const sessionToken = await createSession(env, APP, user.id);
+      const headers = new Headers({ Location: `${origin}/` });
+      setSessionCookie(headers, APP, sessionToken);
+      return new Response(null, { status: 302, headers });
     }
 
     // ---- verification link -------------------------------------------------
