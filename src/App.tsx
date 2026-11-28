@@ -69,12 +69,15 @@ export default function App() {
         <Route path="/guide" element={<L><Guide /></L>} />
         <Route path="/security" element={<L><Security /></L>} />
         <Route path="/dpo" element={<L><Dpo /></L>} />
+        {/* Reset stays reachable in both auth states — the emailed link is
+            opened in the same session, and the signed-in wildcard below would
+            bounce the user to the dashboard before they can set a password. */}
+        <Route path="/reset-password" element={<L><ResetPassword /></L>} />
         {!isAuth ? (
           <>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/pricing" element={<L><Pricing /></L>} />
-            <Route path="/reset-password" element={<L><ResetPassword /></L>} />
             <Route path="*" element={<L><NotFound /></L>} />
           </>
         ) : (
