@@ -33,7 +33,17 @@ function redirect(request, env, location, extra = {}) {
 
 export async function handleWorkerAuth(request, env) {
   const url = new URL(request.url);
-  const path = url.pathname;
+  // Better-Auth and its clients use several aliases for the same operations;
+  // accept them so the existing UI keeps working during the cutover.
+  const aliases = {
+    '/auth/v2/request-password-reset': '/auth/v2/forget-password',
+    '/auth/v2/forgot-password': '/auth/v2/forget-password',
+    '/auth/v2/get-session': '/auth/v2/session',
+    '/auth/v2/sign-in': '/auth/v2/sign-in/email',
+    '/auth/v2/sign-up': '/auth/v2/sign-up/email',
+    '/auth/v2/verify': '/auth/v2/verify-email',
+  };
+  const path = aliases[url.pathname] || url.pathname;
   const origin = env.APP_URL || 'https://darpan.vayalabs.in';
 
   if (request.method === 'OPTIONS') {

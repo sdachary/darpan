@@ -1,6 +1,7 @@
 import type { Next } from 'hono';
 import { checkKV } from './rate-limit';
 import type { AppContext } from './types';
+import { readSessionCookie, getSession, getUserById } from './worker-auth.mjs';
 
 const APP_NAME = 'darpan';
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
@@ -38,29 +39,15 @@ export const generalRateLimit = async (c: AppContext, next: Next) => {
 };
 
 async function authBySessionCookie(c: AppContext): Promise<true | Response | null> {
-  const cookieHeader = c.req.header('Cookie');
-  const sessionToken = cookieHeader?.split(';').find((p: string) => p.trim().startsWith('better-auth.session_token='))?.split('=')[1];
-
-  if (!sessionToken) return null;
-
-  const BETTER_AUTH_URL = c.env.BETTER_AUTH_URL;
-  if (!BETTER_AUTH_URL) {
-    return c.json({ error: { code: 'CONFIG_ERROR', message: 'BETTER_AUTH_URL not configured' } }, 500);
-  }
-
+  // Worker-native auth: the session lives in D1, not in the shared Better-Auth VM.
   try {
-    const sessionRes = await fetch(`${BETTER_AUTH_URL}/auth/v2/session`, {
-      headers: {
-        Cookie: `better-auth.session_token=${sessionToken}`,
-      },
-    });
-
-    if (!sessionRes.ok) {
+    const token = readSessionCookie(c.req.raw, APP_NAME);
+    if (!token) return null;
+    const session = await getSession(c.env as any, APP_NAME, token);
+    if (!session) {
       return c.json({ error: { code: 'UNAUTHORIZED', message: 'Invalid session' } }, 401);
     }
-
-    const sessionData = await sessionRes.json<{ user?: { app?: string; email?: string }; data?: { user?: { app?: string; email?: string } } }>();
-    const user = sessionData?.user || sessionData?.data?.user || null;
+    const user = await getUserById(c.env as any, APP_NAME, session.userId);
 
     if (!user) {
       return c.json({ error: { code: 'UNAUTHORIZED', message: 'No user in session' } }, 401);
