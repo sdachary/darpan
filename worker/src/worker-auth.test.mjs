@@ -35,7 +35,7 @@ function fakeD1() {
             row.used_at = p[0];
             return { changes: 1 };
           }
-          if (sql.startsWith('INSERT INTO users')) {
+          if (sql.startsWith('INSERT INTO auth_users')) {
             rows.users.push({ id: p[0], app: p[1], email: p[2], name: p[3], email_verified: 0, created_at: p[4] });
             return { changes: 1 };
           }
@@ -43,7 +43,7 @@ function fakeD1() {
             rows.credentials.push({ user_id: p[0], password_hash: p[1], salt: p[2], iterations: p[3], created_at: p[4] });
             return { changes: 1 };
           }
-          if (sql.startsWith('UPDATE users SET email_verified')) {
+          if (sql.startsWith('UPDATE auth_users SET email_verified')) {
             const row = rows.users.find((r) => r.app === p[0] && r.email === p[1]);
             if (row) row.email_verified = 1;
             return { changes: row ? 1 : 0 };
@@ -56,7 +56,7 @@ function fakeD1() {
           throw new Error(`unsupported SQL: ${sql}`);
         },
         async first() {
-          if (sql.includes('FROM users')) return rows.users.find((r) => r.app === p[0] && r.email === p[1]) || null;
+          if (sql.includes('FROM auth_users')) return rows.users.find((r) => r.app === p[0] && r.email === p[1]) || null;
           if (sql.includes('FROM sessions')) return rows.sessions.find((r) => r.app === p[0] && r.token_hash === p[1]) || null;
           if (sql.includes('FROM magic_links')) return rows.magic_links.find((r) => r.app === p[0] && r.token_hash === p[1]) || null;
           throw new Error(`unsupported SQL: ${sql}`);

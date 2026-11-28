@@ -6,7 +6,7 @@
 // Nothing here reads or writes the shared Postgres / Better-Auth service.
 
 export const AUTH_SCHEMA_SQL = `
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS auth_users (
   id TEXT PRIMARY KEY,
   app TEXT NOT NULL,
   email TEXT NOT NULL,
@@ -94,7 +94,7 @@ export async function createUser(env, app, { email, name, password }) {
   const id = newToken(16);
   const pw = await hashPassword(password);
   await env.DB.prepare(
-    'INSERT INTO users (id, app, email, name, email_verified, created_at) VALUES (?, ?, ?, ?, 0, ?)'
+    'INSERT INTO auth_users (id, app, email, name, email_verified, created_at) VALUES (?, ?, ?, ?, 0, ?)'
   ).bind(id, app, email, name, nowIso()).run();
   await env.DB.prepare(
     'INSERT INTO credentials (user_id, password_hash, salt, iterations, created_at) VALUES (?, ?, ?, ?, ?)'
@@ -103,12 +103,12 @@ export async function createUser(env, app, { email, name, password }) {
 }
 
 export async function getUserByEmail(env, app, email) {
-  return env.DB.prepare('SELECT id, app, email, name, email_verified FROM users WHERE app = ? AND email = ?')
+  return env.DB.prepare('SELECT id, app, email, name, email_verified FROM auth_users WHERE app = ? AND email = ?')
     .bind(app, email).first();
 }
 
 export async function getUserById(env, app, id) {
-  return env.DB.prepare('SELECT id, app, email, name, email_verified FROM users WHERE id = ? AND app = ?')
+  return env.DB.prepare('SELECT id, app, email, name, email_verified FROM auth_users WHERE id = ? AND app = ?')
     .bind(id, app).first();
 }
 
@@ -118,7 +118,7 @@ export async function getCredential(env, userId) {
 }
 
 export async function setVerified(env, app, email) {
-  await env.DB.prepare('UPDATE users SET email_verified = 1 WHERE app = ? AND email = ?').bind(app, email).run();
+  await env.DB.prepare('UPDATE auth_users SET email_verified = 1 WHERE app = ? AND email = ?').bind(app, email).run();
 }
 
 export async function setPassword(env, app, userId, password) {
