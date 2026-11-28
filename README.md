@@ -22,7 +22,7 @@ npm run dev               # frontend (Vite)
 cd worker && npm run dev  # API worker + D1 locally (wrangler dev)
 ```
 
-Set `VITE_API_URL` in `.env` to the worker URL (local `http://localhost:8787` or the deployed URL) so the frontend can reach the API.
+The frontend talks to the API **same-origin**: `functions/[[path]].js` proxies `/auth/v2/*` and `/api/v1/*` to the worker, so the session cookie is first-party on `darpan.vayalabs.in` (darpan#51). For local development set `VITE_API_ORIGIN=http://localhost:8787` in `.env`.
 
 ## Commands
 

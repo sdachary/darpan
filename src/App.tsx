@@ -19,6 +19,8 @@ const Guide = React.lazy(() => import('./pages/Guide'));
 const Security = React.lazy(() => import('./pages/Security'));
 const Dpo = React.lazy(() => import('./pages/Dpo'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
+const MagicLink = React.lazy(() => import('./pages/MagicLink'));
+const VerifyEmail = React.lazy(() => import('./pages/VerifyEmail'));
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 const L = ({ children }: { children: React.ReactNode }) => (
@@ -73,6 +75,11 @@ export default function App() {
             opened in the same session, and the signed-in wildcard below would
             bounce the user to the dashboard before they can set a password. */}
         <Route path="/reset-password" element={<L><ResetPassword /></L>} />
+        {/* Same for the emailed one-time links: they land on a page that
+            redeems the token with a POST on an explicit user action, so link
+            prefetch cannot consume it (darpan#51). */}
+        <Route path="/magic-link" element={<L><MagicLink /></L>} />
+        <Route path="/verify-email" element={<L><VerifyEmail /></L>} />
         {!isAuth ? (
           <>
             <Route path="/" element={<Landing />} />

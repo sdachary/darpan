@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate": "wrangler d1 execute social-blueprint-db --file=./schema.sql"
+    "db:migrate": "wrangler d1 execute social-blueprint-db --file=./schema.sql",
+    "test": "node --test src/worker-auth.test.mjs"
   },
   "dependencies": {
     "@hono/swagger-ui": "^0.6.2",

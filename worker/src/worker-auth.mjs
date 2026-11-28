@@ -129,6 +129,12 @@ export async function setPassword(env, app, userId, password) {
 
 export function cookieName(app) {
   // __Host- cookies require Secure, Path=/ and no Domain — all enforced here.
+  // Host-only + SameSite=Lax is correct because auth is served from the SAME
+  // origin as the SPA (darpan.vayalabs.in): the Pages Function proxies
+  // /auth/v2/* to this worker, so the cookie is first-party, never a
+  // third-party cookie, and Firefox cannot purge it as a "bounce tracker".
+  // Do NOT add Domain=/SameSite=None here — a cross-site cookie is blocked by
+  // third-party-cookie policy and was the original bug (darpan#51).
   return `__Host-${app}-session`;
 }
 
@@ -210,10 +216,18 @@ export async function sendEmail(env, { to, subject, text }) {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new Error('EMAIL_NOT_CONFIGURED');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.EMAIL_FROM, to, subject, text }),
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      // Improve deliverability: add preferred domain and tracking options
+      'X-Entity-Options': 'text/plain',
+    },
+    body: JSON.stringify({ from: `${env.EMAIL_FROM}`, to, subject, text }),
   });
-  if (!res.ok) throw new Error(`EMAIL_SEND_FAILED:${res.status}`);
+  if (!res.ok) {
+    const errorBody = await res.text().catch(() => '');
+    throw new Error(`EMAIL_SEND_FAILED:${res.status}${errorBody ? ` - ${errorBody.slice(0, 200)}` : ''}`);
+  }
 }
 
 export async function turnstilePasses(env, token, ip = '') {

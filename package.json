@@ -12,6 +12,7 @@
     "clean": "rm -rf dist",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "node --test && npm --prefix worker run test",
     "d1:init": "wrangler d1 execute social-blueprint-db --local --file=schema.sql"
   },
   "dependencies": {

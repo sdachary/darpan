@@ -74,7 +74,10 @@ export async function handleWorkerAuth(request, env) {
       sendEmail(env, {
         to: user.email,
         subject: `Verify your ${APP} email`,
-        text: `Confirm your email: ${origin}/auth/v2/verify-email?token=${encodeURIComponent(vt)}`,
+        // Landing page, not the API: the SPA confirms the token on an explicit
+        // user action (POST). A GET here would be consumed by mail/link
+        // prefetch before the user ever clicks (darpan#51).
+        text: `Confirm your email: ${origin}/verify-email?token=${encodeURIComponent(vt)}`,
       }).catch((e) => console.error('[worker-auth] verify email failed', e.message));
       return reply(request, env, { user, session: { token: '' } }, 200, { 'Set-Cookie': headers.get('Set-Cookie') });
     }
@@ -139,29 +142,43 @@ export async function handleWorkerAuth(request, env) {
         sendEmail(env, {
           to: user.email,
           subject: `Sign in to ${APP}`,
-          text: `Sign in: ${origin}/auth/v2/magic-link/verify?token=${encodeURIComponent(token)}`,
+          // Landing page, not the API: the SPA exchanges the token on an
+          // explicit user action (POST) so link prefetch cannot consume it.
+          text: `Sign in: ${origin}/magic-link?token=${encodeURIComponent(token)}`,
         }).catch((e) => console.error('[worker-auth] login link failed', e.message));
       }
       return reply(request, env, { status: true });
     }
 
-    if (path === '/auth/v2/magic-link/verify' && request.method === 'GET') {
-      const token = url.searchParams.get('token');
+    if (path === '/auth/v2/magic-link/verify' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const token = body?.token;
       const email = token ? await verifyMagicLink(env, APP, token, 'login') : null;
       const user = email ? await getUserByEmail(env, APP, email) : null;
-      if (!user) return redirect(request, env, `${origin}/login?verify=invalid`);
+      if (!user) return reply(request, env, { status: false, message: 'Invalid or expired token' }, 400);
       const sessionToken = await createSession(env, APP, user.id);
       const h = new Headers();
       setSessionCookie(h, APP, sessionToken);
-      return redirect(request, env, `${origin}/`, { 'Set-Cookie': h.get('Set-Cookie') });
+      return reply(request, env, { status: true, user }, 200, { 'Set-Cookie': h.get('Set-Cookie') });
+    }
+
+    // GET must never consume a single-use token: mail clients and browsers
+    // prefetch link targets, which burned the token before the user clicked
+    // (darpan#51). The SPA posts the token after an explicit user action.
+    if (path === '/auth/v2/magic-link/verify' && request.method === 'GET') {
+      return reply(request, env, { error: 'USE_POST', message: 'Magic link verification requires POST. GET is refused so link prefetch cannot consume the token.' }, 405);
+    }
+
+    if (path === '/auth/v2/verify-email' && request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const email = body?.token ? await verifyMagicLink(env, APP, body.token, 'verify') : null;
+      if (!email) return reply(request, env, { status: false, message: 'Invalid or expired token' }, 400);
+      await setVerified(env, APP, email);
+      return reply(request, env, { status: true });
     }
 
     if (path === '/auth/v2/verify-email' && request.method === 'GET') {
-      const token = url.searchParams.get('token');
-      const email = token ? await verifyMagicLink(env, APP, token, 'verify') : null;
-      if (!email) return redirect(request, env, `${origin}/login?verify=invalid`);
-      await setVerified(env, APP, email);
-      return redirect(request, env, `${origin}/login?verified=1`);
+      return reply(request, env, { error: 'USE_POST', message: 'Email verification requires POST. GET is refused so link prefetch cannot consume the token.' }, 405);
     }
 
     if (path === '/auth/v2/send-verification' && request.method === 'POST') {
@@ -172,7 +189,10 @@ export async function handleWorkerAuth(request, env) {
       sendEmail(env, {
         to: user.email,
         subject: `Verify your ${APP} email`,
-        text: `Confirm your email: ${origin}/auth/v2/verify-email?token=${encodeURIComponent(vt)}`,
+        // Landing page, not the API: the SPA confirms the token on an explicit
+        // user action (POST). A GET here would be consumed by mail/link
+        // prefetch before the user ever clicks (darpan#51).
+        text: `Confirm your email: ${origin}/verify-email?token=${encodeURIComponent(vt)}`,
       }).catch((e) => console.error('[worker-auth] verify email failed', e.message));
       return reply(request, env, { status: true });
     }

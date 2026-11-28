@@ -92,6 +92,7 @@ describe('shared worker auth', () => {
     assert.match(setCookie, /HttpOnly/);
     assert.match(setCookie, /Secure/);
     assert.match(setCookie, /__Host-darpan-session=/);
+    assert.match(setCookie, /SameSite=Lax/);
     assert.equal(readSessionCookie(req(null, `__Host-darpan-session=${token}`), 'darpan'), token);
     await deleteSession(envFor(db), 'darpan', token);
     assert.equal(await getSession(envFor(db), 'darpan', token), null);

@@ -9,7 +9,7 @@ tags: [project/darpan]
 # Darpan API Documentation
 
 ## Base URL
-`https://darpan-worker.sdachary-582.workers.dev` (configured as `VITE_API_URL` in `.env.example`)
+`https://darpan-worker.sdachary-582.workers.dev` — but production calls are **same-origin**: the Pages Function `functions/[[path]].js` proxies `/auth/v2/*` and `/api/v1/*` to that worker, so the browser never makes a cross-site request and the session cookie stays first-party (darpan#51). Set `VITE_API_ORIGIN` only for local development.
 
 All API routes are served under `/api/v1`. An OpenAPI spec is at `GET /api/v1/openapi.json` and a Swagger UI at `GET /api/docs`.
 

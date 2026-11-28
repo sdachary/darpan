@@ -40,7 +40,7 @@ npm run dev                 # frontend (Vite)
 cd worker && npm run dev    # worker + local D1 (wrangler dev)
 ```
 
-Set `VITE_API_URL` (see `.env.example`) to the local worker (`http://localhost:8787`) or the deployed URL.
+Set `VITE_API_ORIGIN` (see `.env.example`) to the local worker (`http://localhost:8787`). Leave it empty in production — the Pages Function proxy keeps the browser same-origin.
 
 ## Database Migrations
 
@@ -69,18 +69,18 @@ GitHub Actions secrets (see `.github/workflows/deploy.yml`):
 | Secret | Used for |
 |--------|----------|
 | `CLOUDFLARE_API_TOKEN` | Worker + Pages deploys (wrangler-action, account scope) |
-| `VITE_API_URL` | Baked into the frontend build (`npm run build`) |
+| `VITE_API_ORIGIN` | Baked into the frontend build (`npm run build`). Empty in production (same-origin via `functions/[[path]].js`); `http://localhost:8787` for local dev |
 
 ## Deploy
 
-Push to `main` triggers `.github/workflows/deploy.yml`: `npm ci` → gitleaks → lint → typecheck → `npm run build` (with `VITE_API_URL`) → `npm ci --prefix worker` → `wrangler deploy` (worker dir) → `wrangler pages deploy dist --project-name=darpan`. There is no test step; the worker is not typechecked in CI (`cd worker && npx tsc --noEmit` is a manual check).
+Push to `main` triggers `.github/workflows/deploy.yml`: `npm ci` → gitleaks → lint → typecheck → `npm test` → `npm run build` (no `VITE_API_ORIGIN` — same-origin) → `npm ci --prefix worker` → `wrangler deploy` (worker dir) → `wrangler pages deploy dist --project-name=darpan` (this also uploads `functions/[[path].js`). The worker is not typechecked in CI (`cd worker && npx tsc --noEmit` is a manual check).
 
 Manual equivalents:
 
 | Action | Command |
 |--------|---------|
 | Worker | `cd worker && npm run deploy` |
-| Frontend | `VITE_API_URL=https://darpan-worker.sdachary-582.workers.dev npm run build` then `wrangler pages deploy dist --project-name=darpan` |
+| Frontend | `npm run build` (leave `VITE_API_ORIGIN` empty for same-origin) then `wrangler pages deploy dist --project-name=darpan` |
 | Migrations (remote) | `cd worker && wrangler d1 execute social-blueprint-db --file=./schema.sql --remote` |
 | Secrets | `cd worker && wrangler secret put <NAME>` |
 

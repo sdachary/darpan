@@ -2,7 +2,7 @@ import React from 'react';
 import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { login, register, forgotPassword } from '../lib/auth';
+import { login, register, forgotPassword, requestMagicLink } from '../lib/auth';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -13,9 +13,28 @@ export default function Login() {
   const [isForgot, setIsForgot] = React.useState(false);
   const [forgotEmail, setForgotEmail] = React.useState('');
   const [forgotSent, setForgotSent] = React.useState(false);
+  const [linkSent, setLinkSent] = React.useState(false);
   const [website, setWebsite] = React.useState('');
+  const formRef = React.useRef<HTMLFormElement>(null);
   const verifyStatus = new URLSearchParams(window.location.search).get('verified');
   const verifyError = new URLSearchParams(window.location.search).get('verify');
+
+  // Passwordless sign-in: the emailed link lands on a page that redeems the
+  // token with a POST, so link prefetch cannot consume it (darpan#51).
+  const handleMagicLink = async () => {
+    setError('');
+    const email = (formRef.current?.elements.namedItem('email') as HTMLInputElement)?.value ?? '';
+    if (!email) { setError('Enter your email address first'); return; }
+    setLoading(true);
+    try {
+      await requestMagicLink(email, website);
+      setLinkSent(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleForgot = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -123,7 +142,7 @@ export default function Login() {
           {verifyError === 'invalid' && (
             <p role="alert" className="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">That verification link is invalid or expired. Request a new one below.</p>
           )}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} ref={formRef} className="space-y-4">
             <input
               type="text"
               name="website"
@@ -210,6 +229,19 @@ export default function Login() {
               )}
             </button>
           </form>
+
+          {isLogin && !isForgot && (
+            <p className="text-center text-sm text-slate-500 mt-4">
+              <button
+                type="button"
+                onClick={handleMagicLink}
+                disabled={loading}
+                className="font-bold text-amber-600 hover:text-amber-700 disabled:opacity-60"
+              >
+                {linkSent ? 'Sign-in link sent — check your inbox' : 'Email me a sign-in link'}
+              </button>
+            </p>
+          )}
 
           {!isForgot && (
           <p className="text-center text-sm text-slate-500 mt-8">

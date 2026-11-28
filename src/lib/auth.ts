@@ -76,6 +76,46 @@ export async function logout() {
   window.location.href = '/login';
 }
 
+// Passwordless sign-in: request a one-time link. The link lands on the SPA
+// landing page, which exchanges the token with a POST — a GET would be
+// consumed by mail/link prefetch (darpan#51).
+export async function requestMagicLink(email: string, website = '') {
+  await fetch(apiUrl('/auth/v2/magic-link/request'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, website, app: 'darpan' }),
+  });
+}
+
+export async function verifyMagicLink(token: string) {
+  const response = await fetch(apiUrl('/auth/v2/magic-link/verify'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ token }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.message || 'This sign-in link is invalid or has expired');
+  }
+}
+
+export async function verifyEmail(token: string) {
+  const response = await fetch(apiUrl('/auth/v2/verify-email'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ token }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.message || 'This verification link is invalid or has expired');
+  }
+}
+
 export async function hasSession(): Promise<boolean> {
   try {
     const response = await fetch(apiUrl('/auth/v2/session'), {
