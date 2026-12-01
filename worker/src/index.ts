@@ -3,7 +3,7 @@ import { swaggerUI } from '@hono/swagger-ui';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { z } from 'zod';
-import { generalRateLimit, authMiddleware, originGuard, proxyBetterAuth } from './middleware';
+import { generalRateLimit, authMiddleware, originGuard } from './middleware';
 import { handleWorkerAuth } from './worker-auth-handler.mjs';
 import type { Env, Variables } from './types';
 import profilesRoutes from './handlers/profiles';
@@ -47,8 +47,8 @@ app.use('*', async (c, next) => {
 // General rate limit middleware (100 req/min per IP)
 app.use('*', generalRateLimit);
 
-// Mount Better-Auth proxy BEFORE /api/v1 so it's not gated by authMiddleware
-app.all('/auth/v2/*', proxyBetterAuth);
+// Worker-native auth (Better-Auth decommissioned 2026-12-01)
+app.all('/auth/v2/*', async (c) => handleWorkerAuth(c.req.raw, c.env));
 
 const v1 = new Hono<{ Bindings: Env; Variables: Variables }>();
 v1.use('*', authMiddleware);
@@ -83,17 +83,7 @@ v1.route('/', scansRoutes);
 // Mount /api/v1 sub-app AFTER all v1 routes so Hono registers them (Hono captures sub-app routes at mount time)
 app.route('/api/v1', v1);
 
-// Feature-flagged cutover: AUTH_MODE=worker serves /auth/v2/* from the shared
-// D1-backed module; unset keeps the Better-Auth proxy (instant rollback).
-const worker = {
+export default {
   ...app,
   scheduled,
-  async fetch(request: Request, env: Env & { AUTH_MODE?: string }, ctx: ExecutionContext) {
-    if (env.AUTH_MODE === 'worker' && new URL(request.url).pathname.startsWith('/auth/v2/')) {
-      return handleWorkerAuth(request, env);
-    }
-    return app.fetch(request, env, ctx);
-  },
 };
-
-export default worker;
