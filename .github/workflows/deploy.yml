@@ -68,10 +68,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Deploy Pages
-        if: github.event_name != 'pull_request'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=darpan
+      # Cloudflare builds the darpan Pages project straight from sdachary/darpan
+      # on every push to main, so uploading dist here was a second, racing
+      # deployment of the same commit — and the only reason this repo needed a
+      # Pages-scoped token. Worker only now.
+
